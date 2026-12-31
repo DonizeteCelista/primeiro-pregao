@@ -1,5 +1,5 @@
 /* Roda sozinho no GitHub, depois do "cap add android".
-   Coloca o ícone do quati, trava a tela em pé e numera a versão. */
+   Coloca o ícone do jogo, trava a tela em pé e numera a versão. */
 const fs=require('fs'),path=require('path');
 const res='android/app/src/main/res', R='recursos/';
 if(!fs.existsSync(res)){console.error('Pasta android não encontrada. Rode antes: npx cap add android');process.exit(1);}
@@ -11,7 +11,7 @@ for(const d of fs.readdirSync(res)){
 const mx=res+'/mipmap-xxxhdpi/';fs.mkdirSync(mx,{recursive:true});
 fs.copyFileSync(R+'icone-frente.png',mx+'ic_launcher_foreground.png');
 fs.copyFileSync(R+'icone-192.png',mx+'ic_launcher.png');fs.copyFileSync(R+'icone-192.png',mx+'ic_launcher_round.png');
-fs.writeFileSync(res+'/values/ic_launcher_background.xml','<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#FFBE45</color></resources>\n');
+fs.writeFileSync(res+'/values/ic_launcher_background.xml','<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#16243F</color></resources>\n');
 const adapt='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n';
 fs.mkdirSync(res+'/mipmap-anydpi-v26',{recursive:true});for(const n of['ic_launcher','ic_launcher_round'])fs.writeFileSync(`${res}/mipmap-anydpi-v26/${n}.xml`,adapt);
 /* 2. tela de abertura: só a cor do jogo */

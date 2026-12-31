@@ -2,7 +2,7 @@
    CONTA.JS  —  o jogador: dinheiro, ordens, stop/alvo, imposto, nível,
    missões, medalhas, castigo e salvamento.
    ===================================================================== */
-const CHAVE='quati-na-bolsa-v1';
+const CHAVE='primeiro-pregao-v1', CHAVE_ANTIGA='quati-na-bolsa-v1';
 let E=null;                                   // E = estado salvo do jogador
 const ouvintes=[];                            // a tela se inscreve aqui pra receber avisos
 const evento=(tipo,d={})=>ouvintes.forEach(f=>f(tipo,d));
@@ -10,7 +10,7 @@ const hojeReal=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 const R$=(v,sinal)=>{const s=Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const neg=v<=-.005;return(neg?'−':sinal?'+':'')+'R$\u00a0'+s;};
 const pct=(v,c=2)=>(v<=-.005?'−':'+')+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c})+'%';
 
-const AJUSTES_PADRAO=()=>({...CONFIG.TAXAS,corretora:'digital',tema:'noite',som:true,vibrar:true,cores:'verde',letra:1,pausarEvento:true,pedirProtecao:true,freio:null,stop:null,alvo:null,velDia:60,velSwing:1800,tempoDia:'5m',tempoSwing:'D',medias:false,bandas:false,ifr:false,volume:true,estilo:'velas',online:true});
+const AJUSTES_PADRAO=()=>({...CONFIG.TAXAS,corretora:'digital',tema:'noite',som:true,vibrar:true,cores:'verde',letra:1,pausarEvento:true,pedirProtecao:true,freio:null,stop:null,alvo:null,velDt:1,velSw:1,tempoDia:'5m',tempoSwing:'D',medias:false,bandas:false,ifr:false,volume:true,estilo:'velas',online:true});
 
 /* ---------- 1. CRIAR, SALVAR E CARREGAR ---------- */
 function criarPerfil({nome,tipo,avatar}){
@@ -21,8 +21,11 @@ function criarPerfil({nome,tipo,avatar}){
 }
 let podeSalvar=true;
 function salvar(){if(!E||!podeSalvar)return;try{localStorage.setItem(CHAVE,JSON.stringify(E));}catch(e){evento('erro',{txt:'Não consegui salvar. O espaço do aparelho pode estar cheio.'});}}
-function carregar(){let s=null;try{s=localStorage.getItem(CHAVE);}catch(e){}if(!s)return false;return abrirSalvo(s);}
-function abrirSalvo(s){try{const x=JSON.parse(s);if(!x||!x.perfil||!x.t||!Array.isArray(x.pos)||!isFinite(x.caixa)||!PERFIS[x.perfil.tipo]||!BICHOS[x.perfil.avatar])return false;x.aj={...AJUSTES_PADRAO(),...x.aj};E=x;Motor.iniciar(E.sem,E.t.d);
+function carregar(){let s=null;try{s=localStorage.getItem(CHAVE)||localStorage.getItem(CHAVE_ANTIGA);}catch(e){}if(!s)return false;return abrirSalvo(s);}
+/* traz jogos salvos da versão 1.0 pro formato novo */
+function atualizarSalvo(x){const t={tartaruga:'cauteloso',capivara:'equilibrado',quati:'curioso',onca:'arrojado'},v=['quati','tartaruga','capivara','onca','tucano','tatu','lobo','arara','sagui','coruja'];x.perfil.tipo=t[x.perfil.tipo]||x.perfil.tipo;const i=v.indexOf(x.perfil.avatar);if(i>=0)x.perfil.avatar='p'+(i+1);
+  for(const k in x.riscos||{})x.riscos[k]=x.riscos[k].filter(r=>r.al);}
+function abrirSalvo(s){try{const x=JSON.parse(s);if(x&&x.perfil)atualizarSalvo(x);if(!x||!x.perfil||!x.t||!Array.isArray(x.pos)||!isFinite(x.caixa)||!PERFIS[x.perfil.tipo]||!AVATARES[x.perfil.avatar])return false;x.aj={...AJUSTES_PADRAO(),...x.aj};E=x;Motor.iniciar(E.sem,E.t.d);
   if(E.fechado||E.t.s>=SEG_DIA){E.t.s=SEG_DIA;E.fechado=true;proximoDia();}          // o jogo sempre começa com o pregão aberto
   return true;}catch(e){return false;}}
 
@@ -57,10 +60,10 @@ function checarFreio(a,valor,modo){
 /* ---------- 4. COMPRAR ---------- */
 function abrir(a,modo,dir,q,pr,via='agora',stop=null,alvo=null){
   const v=q*pr,c=custo(v,modo=='dt');
-  if(E.castigo)return{erro:'Você está no treino. Conclua uma aula pra voltar a comprar.'};
+  if(E.castigo)return{erro:'Você está numa pausa pra estudo. Conclua uma aula pra voltar a operar.'};
   if(!(q>=1))return{erro:'Escolha pelo menos 1 ação.'};
-  if(modo=='dt'&&E.t.s>=28200)return{erro:'Bate-volta só até 16h50. Falta pouco pro fim do pregão.'};
-  if(v+c>(via=='agora'?livre():E.caixa)+.001)return{erro:'O dinheiro não dá pra essa compra com as taxas.'};
+  if(modo=='dt'&&E.t.s>=28200)return{erro:'Day trade só até 16h50. Falta pouco pro fim do pregão.'};
+  if(v+c>(via=='agora'?livre():E.caixa)+.001)return{erro:'O dinheiro livre não cobre essa operação com as taxas.'};
   let p=E.pos.find(p=>p.a==a&&p.modo==modo);
   if(p&&p.dir!=dir)return{erro:'Você já tem uma operação aberta no sentido contrário nessa empresa.'};
   E.caixa=cent(E.caixa-v-c);
@@ -72,8 +75,8 @@ function abrir(a,modo,dir,q,pr,via='agora',stop=null,alvo=null){
 }
 /* Ordem que espera o preço */
 function criarOrdem(a,modo,dir,q,pr){
-  const v=q*pr;if(E.castigo)return{erro:'Você está no treino. Conclua uma aula pra voltar a comprar.'};if(v+custo(v,modo=='dt')>livre()+.001)return{erro:'O dinheiro não dá pra essa compra com as taxas.'};
-  if(modo=='dt'&&E.t.s>=28200)return{erro:'Bate-volta só até 16h50. Falta pouco pro fim do pregão.'};
+  const v=q*pr;if(E.castigo)return{erro:'Você está numa pausa pra estudo. Conclua uma aula pra voltar a operar.'};if(v+custo(v,modo=='dt')>livre()+.001)return{erro:'O dinheiro livre não cobre essa operação com as taxas.'};
+  if(modo=='dt'&&E.t.s>=28200)return{erro:'Day trade só até 16h50. Falta pouco pro fim do pregão.'};
   const at=preco(a),o={id:E.prox++,a,modo,dir,q,preco:pr,lado:pr<=at?-1:1,d:E.t.d};E.ordens.push(o);evento('ordem',{o});salvar();return{o};
 }
 const cancelarOrdem=id=>{E.ordens=E.ordens.filter(o=>o.id!=id);salvar();};
@@ -83,7 +86,7 @@ function fechar(p,q,pr,motivo='manual'){
   q=Math.min(q,p.q);const mesmoDia=p.d0==E.t.d,bruto=valorPos({...p,q},pr),c=custo(q*pr,mesmoDia),ce=p.custo*q/p.q;
   E.caixa=cent(E.caixa+bruto-c);const lucro=cent(p.dir*(pr-p.pm)*q-c-ce),pc=lucro/(p.pm*q)*100;
   p.custo-=ce;p.q-=q;if(p.q<=0)E.pos=E.pos.filter(x=>x!==p);
-  /* anota pro Leão */
+  /* anota pro imposto */
   const s=ATIVOS[p.a].setor,F=E.fisco;if(mesmoDia)F.dt+=lucro;else if(s=='fii')F.fi+=lucro;else if(s=='etf')F.et+=lucro;else F.ac+=lucro;if(!mesmoDia&&s!='fii'&&s!='etf')F.vend+=q*pr;
   const h={id:E.prox++,a:p.a,modo:p.modo,dir:p.dir,q,pe:p.pm,ps:pr,lucro,pc,d0:p.d0,s0:p.s0,d1:E.t.d,s1:E.t.s,motivo,stop:p.stop,alvo:p.alvo,nota:p.nota||'',custo:cent(c+ce)};
   E.hist.unshift(h);if(E.hist.length>400)E.hist.pop();
@@ -124,7 +127,7 @@ function proximoDia(){
   E.diaIni=pat();if(E.pos.length||E.ordens.length)processar(0);conferir();salvar();evento('novoDia',{});
 }
 
-/* ---------- 7. LEÃO (fim de cada mês do jogo = 21 pregões) ---------- */
+/* ---------- 7. IMPOSTO (fim de cada mês do jogo = 21 pregões) ---------- */
 function calcLeao(){const F=E.fisco,t=E.aj,isento=F.vend<=t.isencaoMes;let base={dt:Math.max(0,F.dt-F.pDt),ac:Math.max(0,(isento?0:F.ac)+F.et-F.pAc),fi:Math.max(0,F.fi-F.pFi)};
   const imp=cent(base.dt*t.irDia/100+base.ac*t.irNormal/100+base.fi*t.irFundoImob/100);return{base,imp,isento};}
 function leao(){const F=E.fisco,{imp,isento}=calcLeao();
@@ -151,7 +154,7 @@ function proxSeq(){const o=new Date();o.setDate(o.getDate()-1);const y=o.getFull
 function pegarPresente(){if(!temPresente())return 0;const v=valorPresente();E.login.seq=proxSeq();E.login.data=hojeReal();maximo('melhorLogin',E.login.seq);depositar(v,'Presente do dia');conferir();salvar();return v;}
 function sortearMissoes(){const h=hojeReal();if(E.missoes.data==h)return;const r=rng(E.sem,...h.split('-').map(Number)),l=[...MISSOES];E.missoes={data:h,l:[]};while(E.missoes.l.length<3){const m=l.splice(Math.floor(r()*l.length),1)[0];E.missoes.l.push({id:m.id,base:est(m.k)});}salvar();}
 
-/* ---------- 10. CASTIGO QUE ENSINA ---------- */
+/* ---------- 10. PAUSA PRA ESTUDO ---------- */
 function checarCastigo(){
   if(E.castigo)return;const c=cota();if(c>E.cotaPico)E.cotaPico=c;
   if(pat()<5&&E.depositos>0)E.castigo={tipo:'quebrou',n:est('aulasTot')};

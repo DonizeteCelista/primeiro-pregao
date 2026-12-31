@@ -2,8 +2,7 @@
    ESTILO.CSS  —  cores, letras e tamanhos
    Pra trocar as cores do jogo, mexa só no bloco 1.
    ===================================================================== */
-@font-face{font-family:'Sour Gummy';src:url(fontes/sour-gummy-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:block;unicode-range:U+0020-0023,U+0026-002A,U+003A-10FFFF}
-/* os números usam Nunito: nela o 7 não se confunde com o 1 */
+@font-face{font-family:'Gabarito';src:url(fontes/gabarito-latin-wght-normal.woff2) format('woff2');font-weight:400 900;font-display:block}
 @font-face{font-family:'Nunito';src:url(fontes/nunito-latin-wght-normal.woff2) format('woff2');font-weight:200 1000;font-display:block}
 
 /* ---------- 1. CORES ---------- */
@@ -19,13 +18,13 @@ body{margin:0;background:var(--fora);color:var(--ink);font:500 1rem/1.5 Nunito,s
 #app{--st:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sb:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));position:relative;width:100%;max-width:480px;height:100dvh;background:var(--bg);display:flex;flex-direction:column;overflow:clip;padding-top:var(--st)}
 #app.cheia{padding-top:0}
 @media(min-width:560px) and (min-height:700px){#app{height:min(100dvh - 32px,940px);border-radius:28px}}
-h1,h2,h3,button,.g{font-family:'Sour Gummy',Nunito,sans-serif}
+h1,h2,h3,button,.g{font-family:'Gabarito',Nunito,sans-serif}
 h1{font-size:1.6rem;font-weight:750;line-height:1.1;margin:0}h2{font-size:1.25rem;font-weight:700;line-height:1.2;margin:0}h3{font-size:1.06rem;font-weight:700;margin:0}
 p{margin:0}button{font-size:1rem;font-weight:650;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 input,textarea{font:600 1.05rem Nunito,sans-serif;color:var(--ink);background:var(--sup);border:2px solid var(--line);border-radius:12px;padding:11px 14px;width:100%;user-select:text;-webkit-user-select:text}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--amb);height:34px}
-.ic{flex:none;vertical-align:middle}.bicho{flex:none;display:block}.mut{color:var(--mut)}.peq{font-size:.88rem}.up{color:var(--up)}.dn{color:var(--dn)}.dir{text-align:right}.meio{text-align:center}
+.ic{flex:none;vertical-align:middle}.avatar{flex:none;display:block}.mut{color:var(--mut)}.peq{font-size:.88rem}.up{color:var(--up)}.dn{color:var(--dn)}.dir{text-align:right}.meio{text-align:center}
 #tela{flex:1;min-height:0;display:flex;flex-direction:column}
 .rola{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px calc(24px + var(--sb));scrollbar-width:thin;scrollbar-color:var(--sup2) transparent}
 .lin{display:flex;align-items:center;gap:12px}.entre{justify-content:space-between}.cresce{flex:1}.pilha{display:grid;gap:12px}.sp{height:18px}
@@ -46,15 +45,15 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--amb);hei
 /* ---------- 4. TOPO E ABAS ---------- */
 .topo{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;flex:none}.topo h1{flex:1;font-size:1.4rem}
 .relo{display:flex;align-items:center;gap:8px;background:var(--sup);border-radius:14px;padding:3px 12px 3px 3px;flex:1;min-height:44px}
-.relo b{font:700 1.15rem 'Sour Gummy',Nunito,sans-serif;line-height:1.05;display:block}.relo span{font:600 .76rem/1.1 Nunito,sans-serif;color:var(--mut);display:block;white-space:nowrap}
+.relo b{font:700 1.15rem 'Gabarito',Nunito,sans-serif;line-height:1.05;display:block}.relo span{font:600 .76rem/1.1 Nunito,sans-serif;color:var(--mut);display:block;white-space:nowrap}
 .relo .play{width:40px;height:38px;border-radius:12px;background:var(--amb);color:var(--noamb);display:grid;place-items:center;flex:none}
 .vel{margin-left:auto;font-size:.92rem;color:var(--amb);white-space:nowrap}:root[data-tema=dia] .vel{color:#8a5600}
-.saldo{text-align:right;line-height:1.1;padding-right:4px}.saldo b{font:700 1.06rem 'Sour Gummy',Nunito,sans-serif;display:block;white-space:nowrap}.saldo span{font-size:.76rem;color:var(--mut)}
+.saldo{text-align:right;line-height:1.1;padding-right:4px}.saldo b{font:700 1.06rem 'Gabarito',Nunito,sans-serif;display:block;white-space:nowrap}.saldo span{font-size:.76rem;color:var(--mut)}
 #abas{display:flex;flex:none;border-top:1px solid var(--line);padding:4px 6px calc(6px + var(--sb))}#abas:empty{display:none}
 #abas button{flex:1;display:grid;justify-items:center;gap:1px;padding:7px 0 5px;color:var(--mut);font-size:.84rem;font-weight:600;border-radius:12px}#abas button.on{color:var(--amb)}:root[data-tema=dia] #abas button.on{color:#9a5f00}
-.item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border-bottom:1px solid var(--line);font-family:Nunito,sans-serif;font-weight:500}.item:last-child{border:0}.item b.n{font:680 1.04rem/1.2 'Sour Gummy',Nunito,sans-serif;display:block}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border-bottom:1px solid var(--line);font-family:Nunito,sans-serif;font-weight:500}.item:last-child{border:0}.item b.n{font:680 1.04rem/1.2 'Gabarito',Nunito,sans-serif;display:block}
 .item .val{text-align:right;flex:none;line-height:1.25}.item .val b{font-weight:800}
-.sigla{width:42px;height:42px;display:grid;place-items:center;color:#fff;font:750 1.02rem 'Sour Gummy',Nunito,sans-serif;flex:none}
+.sigla{width:42px;height:42px;display:grid;place-items:center;color:#fff;font:750 1.02rem 'Gabarito',Nunito,sans-serif;flex:none}
 .tag{display:inline-block;border-radius:7px;padding:1px 8px;font-size:.78rem;font-weight:800;background:var(--sup2);color:var(--ink)}
 .caixa{background:var(--sup);border-radius:18px;padding:15px 16px}
 .barra{height:10px;border-radius:6px;background:var(--sup2);overflow:hidden}.barra i{display:block;height:100%;border-radius:6px;background:var(--amb)}
@@ -71,15 +70,15 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--amb);hei
 .gra{position:relative;flex:1;min-height:150px}.gra canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .zoom{position:absolute;right:66px;bottom:28px;display:flex;gap:6px}.zoom button{width:36px;height:36px;border-radius:11px;background:var(--sup);display:grid;place-items:center;opacity:.88}
 .painel{flex:none;padding:12px 16px calc(14px + var(--sb));border-top:1px solid var(--line);background:var(--bg);display:grid;gap:10px}
-.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}.passo{display:flex;align-items:center;gap:8px;justify-content:center}.passo button{width:46px;height:44px;border-radius:13px;background:var(--sup2);display:grid;place-items:center}.passo b,.passo input{font:750 1.45rem 'Sour Gummy',Nunito,sans-serif;min-width:118px;text-align:center}
-.prot{display:flex;align-items:center;gap:9px;background:var(--sup);border-radius:13px;padding:7px 10px;min-height:48px;font-size:.88rem;line-height:1.2}.prot b{display:block;font:700 1rem 'Sour Gummy',Nunito,sans-serif}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}.passo{display:flex;align-items:center;gap:8px;justify-content:center}.passo button{width:46px;height:44px;border-radius:13px;background:var(--sup2);display:grid;place-items:center}.passo b,.passo input{font:750 1.45rem 'Gabarito',Nunito,sans-serif;min-width:118px;text-align:center}
+.prot{display:flex;align-items:center;gap:9px;background:var(--sup);border-radius:13px;padding:7px 10px;min-height:48px;font-size:.88rem;line-height:1.2}.prot b{display:block;font:700 1rem 'Gabarito',Nunito,sans-serif}
 .ratio{display:flex;height:12px;border-radius:7px;overflow:hidden;gap:3px}.ratio i{display:block;min-width:4px}
 
 /* ---------- 7. FOLHA, AVISOS E GUIA ---------- */
 #folha{position:absolute;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(8,14,28,.62)}#folha.on{display:flex}
 .fl{background:var(--bg);width:100%;max-height:90%;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 20px calc(22px + var(--sb));display:grid;gap:14px;animation:sobe .2s ease-out;overscroll-behavior:contain}@keyframes sobe{from{transform:translateY(40px);opacity:.4}}
 #toasts{position:absolute;z-index:30;left:14px;right:14px;top:calc(var(--st) + 62px);display:grid;gap:8px;pointer-events:none}
-.toast{pointer-events:auto;display:flex;align-items:center;gap:11px;background:var(--ink);color:var(--bg);border-radius:15px;padding:10px 14px;font-weight:650;font-size:.95rem;line-height:1.3;animation:cai .22s ease-out;width:100%;font-family:Nunito,sans-serif}.toast b{font-family:'Sour Gummy',Nunito,sans-serif;display:block;font-size:1.05rem}@keyframes cai{from{transform:translateY(-16px);opacity:0}}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:11px;background:var(--ink);color:var(--bg);border-radius:15px;padding:10px 14px;font-weight:650;font-size:.95rem;line-height:1.3;animation:cai .22s ease-out;width:100%;font-family:Nunito,sans-serif}.toast b{font-family:'Gabarito',Nunito,sans-serif;display:block;font-size:1.05rem}@keyframes cai{from{transform:translateY(-16px);opacity:0}}
 #guia{position:absolute;inset:0;z-index:40;display:none;overflow:hidden}#guia.on{display:block}#guia .foco{position:absolute;border-radius:16px;box-shadow:0 0 0 2000px rgba(8,14,28,.72);outline:3px solid var(--amb)}
 #guia .fala{position:absolute;left:14px;right:14px;background:var(--bg);border-radius:20px;padding:15px 16px;display:grid;gap:11px}
 
@@ -88,11 +87,11 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--amb);hei
 .modulo.fecha .selo{filter:grayscale(1);opacity:.55}
 .op{width:100%;text-align:left;padding:13px 15px;border-radius:14px;background:var(--sup);border:2px solid var(--line);font:650 1.02rem/1.35 Nunito,sans-serif}.op.certa{border-color:var(--up);background:color-mix(in srgb,var(--up) 20%,var(--bg))}.op.errada{border-color:var(--dn);background:color-mix(in srgb,var(--dn) 18%,var(--bg))}
 .licao{font-size:1.14rem;line-height:1.6}.licao b{color:var(--amb)}:root[data-tema=dia] .licao b{color:#a05f00}
-.podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;padding:8px 0 0}.podio div{display:grid;justify-items:center;gap:3px;text-align:center;font-size:.86rem;line-height:1.2}.podio .degrau{width:100%;border-radius:14px 14px 0 0;background:var(--sup2);font:750 1.4rem 'Sour Gummy',Nunito,sans-serif;display:grid;place-items:center}
+.podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;padding:8px 0 0}.podio div{display:grid;justify-items:center;gap:3px;text-align:center;font-size:.86rem;line-height:1.2}.podio .degrau{width:100%;border-radius:14px 14px 0 0;background:var(--sup2);font:750 1.4rem 'Gabarito',Nunito,sans-serif;display:grid;place-items:center}
 .eu{background:var(--sup2);border-radius:14px;padding-inline:10px}.minhalinha{flex:none;padding:2px 18px calc(8px + var(--sb));border-top:1px solid var(--line)}
 .medalhas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}.medalhas button{display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;font-size:.9rem;line-height:1.15;font-weight:620}.apagada{opacity:.5}
 .avs{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;justify-items:center}.avs button{border-radius:50%;padding:3px;border:3px solid transparent}.avs .on{border-color:var(--amb)}
-.dias7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dias7 div{border-radius:11px;background:var(--sup);text-align:center;padding:7px 0;font:650 .84rem/1.25 'Sour Gummy',Nunito,sans-serif;color:var(--mut)}.dias7 .on{background:var(--amb);color:var(--noamb)}
+.dias7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dias7 div{border-radius:11px;background:var(--sup);text-align:center;padding:7px 0;font:650 .84rem/1.25 'Gabarito',Nunito,sans-serif;color:var(--mut)}.dias7 .on{background:var(--amb);color:var(--noamb)}
 .aj{display:flex;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid var(--line);padding:7px 0}.aj input{width:104px;text-align:right;padding:8px 10px}
 img.cert{width:100%;border-radius:12px;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

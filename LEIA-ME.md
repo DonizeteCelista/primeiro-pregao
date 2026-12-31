@@ -1,6 +1,6 @@
-# Quati na Bolsa
+# Primeiro Pregão
 
-Jogo que ensina a operar na bolsa com 117 ativos inventados e dinheiro de mentira.
+Jogo que ensina a operar na bolsa com 117 ativos fictícios e dinheiro virtual.
 
 **Testar no PC agora:** entre na pasta `docs` e dê dois cliques em `index.html`.
 
@@ -8,7 +8,7 @@ Jogo que ensina a operar na bolsa com 117 ativos inventados e dinheiro de mentir
 
 1. Extraia o arquivo compactado numa pasta do PC.
 2. Entre em github.com, clique no **+** lá em cima e em **New repository**.
-3. Nome: `quati-na-bolsa`. Marque **Public**. Não marque mais nada. Clique em **Create repository**.
+3. Nome: `primeiro-pregao`. Marque **Public**. Não marque mais nada. Clique em **Create repository**.
 4. Na página que abrir, clique em **uploading an existing file**.
 5. Abra a pasta extraída, selecione **tudo que está dentro dela** (Ctrl+A) e arraste pra página do GitHub. Vai junto a pasta `.github`: ela é o robô que gera o APK.
 6. Espere os arquivos carregarem e clique em **Commit changes**.
@@ -25,7 +25,7 @@ Se não aparecer nada em Actions, a pasta `.github` não subiu. Confira se ela e
 
 1. **Settings** > **Pages**.
 2. Em **Branch**, escolha `main`, troque `/ (root)` por `/docs` e clique em **Save**.
-3. Depois de alguns minutos: `https://SEU-USUARIO.github.io/quati-na-bolsa/`
+3. Depois de alguns minutos: `https://SEU-USUARIO.github.io/primeiro-pregao/`
 
 ## 4. Mudar alguma coisa depois
 
@@ -86,4 +86,4 @@ Essa chave pode ficar pública: quem protege os dados são as regras. Mas a pont
 
 ---
 Empresas, códigos e notícias são inventados. O jogo é educativo e não é recomendação de investimento.
-Letras: Sour Gummy e Nunito (licença SIL Open Font).
+Letras: Gabarito e Nunito (licença SIL Open Font).

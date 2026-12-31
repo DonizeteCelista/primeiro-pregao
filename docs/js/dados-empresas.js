@@ -40,7 +40,7 @@ POST3|Posto Estrada|9.30|3|3|4.1|Postos de combustível nas rodovias.`,
 loja:`BRUX3|Lojas Bruxinha|2.95|5|2|0|Vende de tudo pela internet. Tem muito cliente e pouco lucro.
 CHNL3|Chinelada|11.90|2|4|5.4|Chinelos vendidos em 90 países.
 RPAS3|Roupa Nova|7.60|4|3|1.8|Moda barata em shoppings.
-BMIM4|Bicho Mimado|5.25|4|3|0|Pet shops e banho e tosa.
+BMIM4|Pet Center Amigo|5.25|4|3|0|Pet shops e banho e tosa.
 MDAO3|Mercadão|19.20|2|4|3.9|Supermercados e atacarejo.
 FARM3|Farmácia da Esquina|26.30|2|5|2.4|Farmácias em toda esquina, literalmente.
 BRNQ3|Brinquedolândia|4.60|4|2|0|Brinquedos. Vive de Dia das Crianças e Natal.
@@ -123,7 +123,7 @@ UNIV11|Fundo Faculdade|5.30|2|2|11.6|Prédios de universidades. Um inquilino só
 PAPE11|Fundo Papel|9.95|1|4|12.0|Não tem prédio: empresta dinheiro pro setor imobiliário.
 LAGE11|Fundo Laje Cheia|12.60|2|4|9.0|Lajes comerciais de alto padrão.
 AGNC11|Fundo Agências|7.20|2|3|11.2|Agências de banco alugadas.`,
-etf:`TOCA11|Cesta Toca|10.00|1|4|0|Um pedacinho de todas as grandes empresas de uma vez. Acompanha o índice Toca.
+etf:`GERL11|Cesta Geral|10.00|1|4|0|Uma parte de todas as grandes empresas de uma vez. Acompanha o Índice Geral.
 DIVI11|Cesta Dividendos|12.50|1|5|6.5|Só empresas que pagam bons dividendos.
 TECC11|Cesta Tecnologia|8.80|3|3|0|Cesta de empresas de tecnologia.
 PEQN11|Cesta Pequenas|6.90|3|3|0|Empresas menores, com mais chance de crescer e de sofrer.
@@ -133,7 +133,7 @@ novas:``
 };
 /* "beta" = o quanto cada setor segue o mercado */
 const BETA={comida:.7,banco:1.05,energia:.7,loja:1.3,saude:.8,tec:1.4,mina:1.1,transp:1.1,obra:1.2,campo:.8,diversao:1.2,agua:.5,industria:1,fii:.25,etf:1,novas:1.2};
-const ATIVOS=[{id:0,cod:'TOCA',nome:'Índice Toca',setor:'etf',preco:100,risco:0,saude:3,div:0,beta:1,desc:'O termômetro da bolsa: mostra se a maioria das empresas está subindo ou caindo.',indice:true}];
+const ATIVOS=[{id:0,cod:'IGER',nome:'Índice Geral',setor:'etf',preco:100,risco:0,saude:3,div:0,beta:1,desc:'O termômetro da bolsa: mostra se a maioria das empresas está subindo ou caindo.',indice:true}];
 function montarAtivos(){
   ATIVOS.length=1;
   for(const s in EMPRESAS_TXT) for(const l of EMPRESAS_TXT[s].split('\n')){ if(!l.trim())continue;

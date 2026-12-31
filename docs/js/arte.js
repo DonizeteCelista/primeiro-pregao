@@ -1,5 +1,5 @@
 /* =====================================================================
-   ARTE.JS  —  todos os desenhos do jogo (logo, bichos, ícones, medalhas)
+   ARTE.JS  —  todos os desenhos do jogo (logo, fotos de perfil, ícones, medalhas)
    Tudo é SVG feito em código: não pesa, não perde qualidade e dá pra
    mudar a cor mexendo só aqui.
    ===================================================================== */
@@ -35,14 +35,15 @@ const ICONES = {
   cadeado:'<rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   certo:'<path d="M5 12.500l4.500 4.500L19 7"/>',
   sobe:'<path d="M4 17l6-6 4 4 6-8M15 7h5v5"/>', desce:'<path d="M4 7l6 6 4-4 6 8M15 17h5v-5"/>',
-  leao:'<circle cx="12" cy="12" r="8.500" stroke-dasharray="3 2.200"/><circle cx="12" cy="12" r="5"/><path d="M10 11.300h.1M14 11.300h.1M10.500 14.200c1 .8 2 .8 3 0" />',
+  leao:'<path d="M5 3h14v18l-2.500-1.800L14 21l-2-1.800L10 21l-2.500-1.800L5 21zM9 8h6M9 12h6"/>',
   relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5.500l3.500 2"/>',
   coracao:'<path d="M12 20C5 15 3 11.500 3 8.500A4.500 4.500 0 0112 7a4.500 4.500 0 019 1.500c0 3-2 6.500-9 11.500z"/>',
   globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.500 3 3.500 15 0 18M12 3c-3.500 3-3.500 15 0 18"/>',
   fogo:'<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-2 1-3.500 2-4.500.3 1.500 1 2.300 2 2.500C9.500 9 10 6 12 3z"/>',
   cofre:'<rect x="3.500" y="4" width="17" height="15" rx="2.500"/><circle cx="12" cy="11.500" r="3.600"/><path d="M12 7.900v1.500M12 13.600v1.500M6.500 19v2M17.500 19v2"/>',
   raio:'<path d="M13 3L5 13.500h6L10 21l8-10.500h-6z"/>',
-  tartaruga:'<path d="M4 15a7 7 0 0114 0zM18 13.500c1.500-1.500 3.500-.5 3 1.500h-3M7 15v2.500M15 15v2.500M11 8v7"/>',
+  calendario:'<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 2.800v4M16 2.800v4M8 14.500h.1M12 14.500h.1M16 14.500h.1"/>',
+  balanca:'<path d="M12 4v16M7 20h10M4 7h16M4 7l-2.500 7a3 3 0 005.500 0zM20 7l-2.500 7a3 3 0 005.500 0z"/>',
   alvo:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l8-8M17 4v3h3"/>',
   caixa:'<path d="M3.500 8L12 3.500 20.500 8v8.500L12 21l-8.500-4.500zM3.500 8L12 12.500 20.500 8M12 12.500V21"/>',
   lapis:'<path d="M4 20l1-4.500L16 4.500 19.500 8 8.500 19z"/>',
@@ -50,70 +51,46 @@ const ICONES = {
 };
 function ic(nome, t=22){ return `<svg class="ic" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[nome]||''}</svg>`; }
 
-/* ---------- 2. BICHOS (avatares, 100x100) ---------- */
-const olho=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#1b1a22"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.32}" fill="#fff"/>`;
-const BICHOS = {
-  quati:{nome:'Quati',fundo:'#ffc861',svg:`
-    <circle cx="24" cy="30" r="12" fill="#7a4a2b"/><circle cx="76" cy="30" r="12" fill="#7a4a2b"/><circle cx="24" cy="30" r="6" fill="#f2dcc0"/><circle cx="76" cy="30" r="6" fill="#f2dcc0"/>
-    <path d="M50 17c23 0 33 14 32 30-1 15-14 22-18 33-3 8-7 12-14 12s-11-4-14-12C32 69 19 62 18 47 17 31 27 17 50 17z" fill="#a4673a"/>
-    <path d="M30 37c8-5 15 0 15 9s-6 15-12 13-13-16-3-22zM70 37c-8-5-15 0-15 9s6 15 12 13 13-16 3-22z" fill="#4b2c1c"/>
-    <path d="M27 33c4-4 11-4 14 0M59 33c3-4 10-4 14 0" stroke="#f7e6cf" stroke-width="4.500" stroke-linecap="round" fill="none"/>
-    <path d="M50 44c7 0 12 14 12 28 0 12-5 18-12 18s-12-6-12-18c0-14 5-28 12-28z" fill="#f2dcc0"/><path d="M50 40c4 0 7 12 7 26H43c0-14 3-26 7-26z" fill="#8a5330"/>
-    <ellipse cx="50" cy="72" rx="8.500" ry="6.500" fill="#1b1a22"/><ellipse cx="47.500" cy="70" rx="2.400" ry="1.500" fill="#fff" opacity=".6"/><path d="M44 83c4 3 8 3 12 0" stroke="#4b2c1c" stroke-width="2.500" fill="none" stroke-linecap="round"/>
-    ${olho(35,47)}${olho(65,47)}`},
-  tartaruga:{nome:'Tartaruga',fundo:'#8fd3c4',svg:`
-    <path d="M10 92c0-30 16-46 40-46s40 16 40 46z" fill="#4c7a3a"/><path d="M28 92l8-26h28l8 26M36 66L24 60M64 66l12-6M50 66V47" stroke="#345728" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M50 12c18 0 27 12 27 27 0 16-12 25-27 25S23 55 23 39c0-15 9-27 27-27z" fill="#9ccb62"/>
-    <path d="M40 18c3-3 7-4 10-4" stroke="#c6e59a" stroke-width="4" stroke-linecap="round" fill="none"/>
-    ${olho(38,37,5.5)}${olho(62,37,5.5)}<path d="M40 51c6 5 14 5 20 0" stroke="#345728" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="47" cy="44" r="1.300" fill="#345728"/><circle cx="53" cy="44" r="1.300" fill="#345728"/>`},
-  capivara:{nome:'Capivara',fundo:'#a9d18e',svg:`
-    <ellipse cx="29" cy="24" rx="8" ry="9" fill="#7d5231"/><ellipse cx="71" cy="24" rx="8" ry="9" fill="#7d5231"/>
-    <path d="M50 18c20 0 29 10 30 26 1 10 3 16 3 26 0 13-14 20-33 20s-33-7-33-20c0-10 2-16 3-26 1-16 10-26 30-26z" fill="#b07a4a"/>
-    <path d="M50 52c16 0 25 7 25 19 0 11-10 16-25 16s-25-5-25-16c0-12 9-19 25-19z" fill="#8c5c36"/>
-    <ellipse cx="41" cy="62" rx="3" ry="4" fill="#3a2416"/><ellipse cx="59" cy="62" rx="3" ry="4" fill="#3a2416"/><path d="M50 68v7M40 78c5 3 15 3 20 0" stroke="#3a2416" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M27 42c3-2 8-2 11 0M62 42c3-2 8-2 11 0" stroke="#7d5231" stroke-width="5" stroke-linecap="round"/>${olho(33,45,4.5)}${olho(67,45,4.5)}`},
-  onca:{nome:'Onça',fundo:'#f58f5b',svg:`
-    <circle cx="24" cy="24" r="13" fill="#2c2119"/><circle cx="76" cy="24" r="13" fill="#2c2119"/><circle cx="25" cy="26" r="7" fill="#f3b04a"/><circle cx="75" cy="26" r="7" fill="#f3b04a"/>
-    <path d="M50 14c25 0 36 15 36 35 0 24-15 39-36 39S14 73 14 49c0-20 11-35 36-35z" fill="#f3b04a"/>
-    <path d="M50 56c13 0 21 6 21 15 0 10-9 16-21 16s-21-6-21-16c0-9 8-15 21-15z" fill="#fff3dc"/>
-    <g fill="#2c2119"><circle cx="50" cy="21" r="3"/><circle cx="40" cy="25" r="3"/><circle cx="60" cy="25" r="3"/><circle cx="50" cy="31" r="2.500"/><circle cx="21" cy="50" r="3"/><circle cx="24" cy="60" r="3"/><circle cx="79" cy="50" r="3"/><circle cx="76" cy="60" r="3"/><circle cx="30" cy="33" r="2.500"/><circle cx="70" cy="33" r="2.500"/><path d="M42 58h16l-8 9z"/></g>
-    <path d="M50 66v6M50 72c-3 5-10 5-12 1M50 72c3 5 10 5 12 1" stroke="#2c2119" stroke-width="3" fill="none" stroke-linecap="round"/>${olho(35,46,5.5)}${olho(65,46,5.5)}`},
-  tucano:{nome:'Tucano',fundo:'#7fc4ea',svg:`
-    <path d="M44 12c22 0 34 16 34 38 0 24-14 42-36 42S12 74 12 50c0-22 12-38 32-38z" fill="#22222c"/><path d="M40 46c14 0 22 10 20 24-2 12-9 18-20 18s-20-8-20-20c0-13 8-22 20-22z" fill="#fff6e6"/>
-    <path d="M48 32c22-8 44-2 46 16 1 12-6 18-10 20 0-8-6-12-14-13-9-1-20 1-26-6-4-6-2-14 4-17z" fill="#ffa62b"/><path d="M84 68c4-2 11-8 10-20-1-6-3-9-6-12 1 10-2 16-6 20 2 3 2 7 2 12z" fill="#d6452f"/>
-    <circle cx="37" cy="35" r="10" fill="#4fb3d9"/>${olho(38,35,5.5)}`},
-  tatu:{nome:'Tatu',fundo:'#d9b8e0',svg:`
-    <path d="M30 34C22 24 22 10 28 8c7-1 12 12 13 22zM70 34c8-10 8-24 2-26-7-1-12 12-13 22z" fill="#a98778"/>
-    <path d="M12 78c0-32 16-50 38-50s38 18 38 50c0 8-76 8-76 0z" fill="#8a6a5c"/><path d="M20 58c18-8 42-8 60 0M15 70c22-8 48-8 70 0M29 45c13-6 29-6 42 0" stroke="#6b4f44" stroke-width="3.500" fill="none"/>
-    <path d="M50 40c13 0 19 10 18 22-1 14-9 28-18 28s-17-14-18-28c-1-12 5-22 18-22z" fill="#e3c3b1"/><ellipse cx="50" cy="83" rx="5" ry="4" fill="#5b3b35"/>${olho(41,58,4.5)}${olho(59,58,4.5)}`},
-  lobo:{nome:'Lobo-guará',fundo:'#bcd0e8',svg:`
-    <path d="M18 44L16 4c10 2 22 14 26 24zM82 44l2-40C74 6 62 18 58 28z" fill="#2a1d1a"/><path d="M22 36l-1-22c6 3 12 10 14 16zM78 36l1-22c-6 3-12 10-14 16z" fill="#f4d9c4"/>
-    <path d="M50 22c22 0 33 12 33 26 0 15-15 21-20 32-3 7-7 11-13 11s-10-4-13-11C32 69 17 63 17 48c0-14 11-26 33-26z" fill="#d9682f"/>
-    <path d="M18 54c10-1 24 6 26 20 0 6 2 10 6 10s6-4 6-10c2-14 16-21 26-20-3 12-15 17-19 27-3 7-7 10-13 10s-10-3-13-10c-4-10-16-15-19-27z" fill="#fff1e3"/><ellipse cx="50" cy="78" rx="7" ry="5.500" fill="#1b1a22"/>${olho(36,48)}${olho(64,48)}`},
-  arara:{nome:'Arara',fundo:'#ffe08a',svg:`
-    <path d="M50 10c24 0 36 17 36 40S72 92 50 92 14 73 14 50s12-40 36-40z" fill="#2f7fd1"/><path d="M36 14c8-5 20-5 28 0-2 8-26 8-28 0z" fill="#2fae7a"/>
-    <path d="M20 70c6 14 18 22 30 22s24-8 30-22c-10-6-50-6-60 0z" fill="#ffc93b"/><ellipse cx="32" cy="46" rx="13" ry="15" fill="#fff"/><ellipse cx="68" cy="46" rx="13" ry="15" fill="#fff"/>
-    <path d="M50 38c13 0 17 12 14 24-2 9-7 14-10 20-3-1-5-3-6-6-6-2-13-9-13-20 0-10 4-18 15-18z" fill="#23232d"/>${olho(31,45)}${olho(69,45)}`},
-  sagui:{nome:'Sagui',fundo:'#c9e27a',svg:`
-    <path d="M22 50C2 48 4 20 24 26zM78 50c20-2 18-30-2-24z" fill="#fff"/><path d="M22 50C2 48 4 20 24 26zM78 50c20-2 18-30-2-24z" fill="none" stroke="#c9c2b6" stroke-width="2.500"/>
-    <circle cx="50" cy="52" r="34" fill="#5b4a42"/><path d="M50 26c6 0 9 5 9 10 10-3 18 4 17 15-1 16-12 28-26 28S25 67 24 51c-1-11 7-18 17-15 0-5 3-10 9-10z" fill="#e9c9ac"/>
-    <ellipse cx="50" cy="60" rx="4.500" ry="3" fill="#5b4a42"/><path d="M40 67c5 5 15 5 20 0" stroke="#5b4a42" stroke-width="3" fill="none" stroke-linecap="round"/>${olho(38,49,6)}${olho(62,49,6)}`},
-  coruja:{nome:'Coruja',fundo:'#9db4f0',svg:`
-    <path d="M50 14c10 0 22-8 30-6 2 10 4 20 4 40 0 28-14 44-34 44S16 76 16 48c0-20 2-30 4-40 8-2 20 6 30 6z" fill="#8a6844"/><path d="M30 74c4 10 12 15 20 15s16-5 20-15c-8-7-32-7-40 0z" fill="#ead7b5"/>
-    <circle cx="34" cy="43" r="17" fill="#f5e8cf"/><circle cx="66" cy="43" r="17" fill="#f5e8cf"/><circle cx="34" cy="43" r="10" fill="#ffc53d"/><circle cx="66" cy="43" r="10" fill="#ffc53d"/>${olho(34,43,6)}${olho(66,43,6)}<path d="M44 52h12l-6 12z" fill="#e8872b"/>`}
+/* ---------- 2. FOTOS DE PERFIL (retratos, 100x100) ----------
+   pele, cabelo, corte, roupa, fundo e detalhes. Pra criar outra foto,
+   copie uma linha de AVATARES e troque as cores. */
+const CORTES={
+ curto:c=>['',`<path d="M29 45c-3-20 7-31 22-31 14 0 23 9 20 31-2-9-6-13-11-15-9 2-19 1-25-1-3 4-5 8-6 16z" fill="${c}"/>`],
+ lado:c=>['',`<path d="M28 46c-4-22 8-33 24-33 15 0 23 12 20 33-2-6-3-12-8-17-8 1-20-1-27-7 0 8-6 13-9 24z" fill="${c}"/>`],
+ longo:c=>[`<path d="M24 84c-3-20-3-36 1-50 4-14 14-21 25-21s21 7 25 21c4 14 4 30 1 50z" fill="${c}"/>`,`<path d="M29 50c-1-15 5-22 14-26 8 6 19 9 28 9 1 5 1 10 0 17 5-24-6-35-21-35S24 26 29 50z" fill="${c}"/>`],
+ chanel:c=>[`<path d="M25 66c-4-14-4-25 0-35 4-12 14-18 25-18s21 6 25 18c4 10 4 21 0 35z" fill="${c}"/>`,`<path d="M30 46c0-10 2-15 4-18h32c2 3 4 8 4 18 5-22-5-31-20-31s-25 9-20 31z" fill="${c}"/>`],
+ coque:c=>[`<circle cx="50" cy="12" r="10" fill="${c}"/>`,`<path d="M29 46c-3-20 6-31 21-31s24 11 21 31c-3-10-9-16-21-16s-18 6-21 16z" fill="${c}"/>`],
+ cacheado:c=>[`<g fill="${c}"><circle cx="28" cy="34" r="12"/><circle cx="72" cy="34" r="12"/><circle cx="25" cy="50" r="11"/><circle cx="75" cy="50" r="11"/><circle cx="38" cy="20" r="13"/><circle cx="62" cy="20" r="13"/><circle cx="50" cy="16" r="12"/></g>`,`<path d="M30 42c2-8 8-13 20-13s18 5 20 13c2-14-6-24-20-24s-22 10-20 24z" fill="${c}"/>`],
+ crespo:c=>['',`<path d="M28 42c-4-20 8-31 22-31s26 11 22 31c-3-7-5-10-9-12-8-2-18-2-26 0-4 2-6 5-9 12z" fill="${c}"/>`],
+ calvo:c=>['',`<path d="M29 50c-3-6-2-14 1-17 1 5 1 10 0 16zM71 50c3-6 2-14-1-17-1 5-1 10 0 16z" fill="${c}"/>`]
 };
-function bicho(id,t=56,fundo=true){const b=BICHOS[id]||BICHOS.quati;return `<svg width="${t}" height="${t}" viewBox="0 0 100 100" role="img" aria-label="${b.nome}" class="bicho">${fundo?`<circle cx="50" cy="50" r="50" fill="${b.fundo}"/><g transform="translate(9 11) scale(.82)">${b.svg}</g>`:b.svg}</svg>`;}
+function retrato(o){const[tras,frente]=CORTES[o.corte](o.cab),e='#22202a';
+  return `${tras}<path d="M10 100c2-19 15-26 40-26s38 7 40 26z" fill="${o.roupa}"/>${o.gola?`<path d="M39 74l11 13 11-13 5 3-9 20H43l-9-20z" fill="#fff"/><path d="M47 87h6l3 13H44z" fill="${o.gola}"/>`:''}<path d="M42 62h16v13c-3 6-13 6-16 0z" fill="${o.pele}"/><path d="M42 66c5 4 11 4 16 0v5c-5 4-11 4-16 0z" fill="#000" opacity=".12"/>
+  <circle cx="29" cy="47" r="4.500" fill="${o.pele}"/><circle cx="71" cy="47" r="4.500" fill="${o.pele}"/><path d="M50 21c14 0 21 9 21 24 0 15-9 25-21 25s-21-10-21-25c0-15 7-24 21-24z" fill="${o.pele}"/>
+  ${o.barba?`<path d="M29 46c1 17 9 26 21 26s20-9 21-26c-2 7-5 10-9 10-4-2-20-2-24 0-4 0-7-3-9-10z" fill="${o.barba}"/><path d="M44 61c4 2 8 2 12 0" stroke="${o.pele}" stroke-width="2.500" stroke-linecap="round" fill="none"/>`:'<path d="M43 59c4 4 10 4 14 0" stroke="#8d3f3a" stroke-width="2.600" stroke-linecap="round" fill="none"/>'}
+  <circle cx="41" cy="45" r="2.700" fill="${e}"/><circle cx="59" cy="45" r="2.700" fill="${e}"/><path d="M36.500 39.500c3-2 6-2 8.500-.5M55 39c2.500-1.500 5.500-1.500 8.500.5" stroke="${o.cab}" stroke-width="2.300" stroke-linecap="round" fill="none"/><path d="M50 46v6.500h-2.500" stroke="#000" opacity=".25" stroke-width="2" stroke-linecap="round" fill="none"/>
+  ${frente}${o.oculos?`<g fill="none" stroke="${o.oculos}" stroke-width="2.300"><rect x="33.500" y="39.500" width="14" height="11" rx="4"/><rect x="52.500" y="39.500" width="14" height="11" rx="4"/><path d="M47.500 44h5"/></g>`:''}`;}
+const AVATARES={
+ p1:{nome:'Retrato 1',fundo:'#8fb8d9',pele:'#e9b98f',cab:'#3a2a22',corte:'curto',roupa:'#24406f',gola:'#c9553d'},
+ p2:{nome:'Retrato 2',fundo:'#e8b98f',pele:'#c98a5e',cab:'#2a1c18',corte:'longo',roupa:'#1f6f5c'},
+ p3:{nome:'Retrato 3',fundo:'#b9c98f',pele:'#7a4b33',cab:'#1d1614',corte:'crespo',roupa:'#e7e2d6',barba:'#1d1614'},
+ p4:{nome:'Retrato 4',fundo:'#d8a9b5',pele:'#f0c8a4',cab:'#a8542f',corte:'chanel',roupa:'#3b3650',oculos:'#3b3650'},
+ p5:{nome:'Retrato 5',fundo:'#a9b4d6',pele:'#e2ad82',cab:'#8c8f98',corte:'lado',roupa:'#3a4250',gola:'#2f7f9f',oculos:'#2b2f3a'},
+ p6:{nome:'Retrato 6',fundo:'#f0cf7c',pele:'#8f5a3c',cab:'#231815',corte:'cacheado',roupa:'#b5473c'},
+ p7:{nome:'Retrato 7',fundo:'#9fc7b8',pele:'#d79f74',cab:'#4a3527',corte:'calvo',roupa:'#4c6a3a',barba:'#4a3527'},
+ p8:{nome:'Retrato 8',fundo:'#c7b3dc',pele:'#f2cfae',cab:'#d9b36a',corte:'coque',roupa:'#6a4a86'},
+ p9:{nome:'Retrato 9',fundo:'#b8bcc4',pele:'#dba67c',cab:'#dfe1e6',corte:'chanel',roupa:'#285f7a',oculos:'#a04a3a'},
+ p10:{nome:'Retrato 10',fundo:'#f2a98a',pele:'#edbf98',cab:'#17171d',corte:'lado',roupa:'#e7e2d6'}
+};
+function avatar(id,t=56){const b=AVATARES[id]||AVATARES.p1;return `<svg width="${t}" height="${t}" viewBox="0 0 100 100" role="img" aria-label="${b.nome}" class="avatar"><clipPath id="redondo"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#redondo)"><rect width="100" height="100" fill="${b.fundo}"/>${retrato(b)}</g></svg>`;}
+/* ícone grande dentro de um círculo, usado nos avisos */
+function selo(icone,t=84,cor='var(--sup2)'){return `<span style="display:grid;place-items:center;width:${t}px;height:${t}px;border-radius:50%;background:${cor};color:var(--ambt);flex:none">${ic(icone,Math.round(t*.52))}</span>`;}
 
 /* ---------- 3. LOGO ----------
-   A cauda anelada do quati sai do "Q" e sobe como um gráfico. */
+   O nome com três velas subindo no fim, como um gráfico. */
 function logo(larg=300, cor='#fff'){
-  const c='M74 108 C 112 146 214 142 268 126 C 312 113 324 88 326 58 C 328 34 344 20 362 26 C 374 31 374 45 364 50';
-  return `<svg width="${larg}" viewBox="0 0 390 178" role="img" aria-label="${CONFIG.NOME}" class="logo">
-  <path d="${c}" fill="none" stroke="#a4673a" stroke-width="18" stroke-linecap="round"/>
-  <path d="${c}" fill="none" stroke="#f2dcc0" stroke-width="18" stroke-dasharray="11 23" stroke-dashoffset="-22"/>
-  <circle cx="364" cy="50" r="9" fill="#4b2c1c"/>
-  <g font-family="'Sour Gummy',Nunito,sans-serif" fill="${cor}"><text x="4" y="98" font-size="112" font-weight="800" letter-spacing="-2">Quati</text>
-  <text x="150" y="173" font-size="35" font-weight="700" letter-spacing="1">na Bolsa</text></g></svg>`;
+  return `<svg width="${larg}" viewBox="0 0 372 146" role="img" aria-label="${CONFIG.NOME}" class="logo"><g font-family="Gabarito,Nunito,sans-serif" fill="${cor}"><text x="6" y="44" font-size="42" font-weight="600">Primeiro</text><text x="2" y="124" font-size="94" font-weight="800" letter-spacing="-2">Pregão</text></g>
+  <g stroke-width="4" stroke-linecap="round"><path d="M314 76v56" stroke="#2fbf86"/><path d="M336 44v66" stroke="#2fbf86"/><path d="M358 8v72" stroke="#ffbe45"/></g><rect x="307" y="88" width="14" height="32" rx="3" fill="#2fbf86"/><rect x="329" y="58" width="14" height="38" rx="3" fill="#2fbf86"/><rect x="351" y="20" width="14" height="44" rx="3" fill="#ffbe45"/></svg>`;
 }
 
 /* ---------- 4. MEDALHAS ---------- */

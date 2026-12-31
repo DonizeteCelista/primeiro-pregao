@@ -3,8 +3,8 @@
    Aqui ficam o nome do jogo, os valores em dinheiro e o ranking online.
    ===================================================================== */
 const CONFIG = {
-  NOME: 'Quati na Bolsa',          // nome do jogo (aparece no menu e nos certificados)
-  VERSAO: '1.0.0',
+  NOME: 'Primeiro Pregão',          // nome do jogo (aparece no menu e nos certificados)
+  VERSAO: '1.1.0',
 
   /* ---------- DINHEIRO DO JOGO ---------- */
   BOAS_VINDAS: 50,                 // presente ao criar o perfil
@@ -34,6 +34,6 @@ const CONFIG = {
   /* ---------- NOVIDADES PELO GITHUB ----------
      Endereço do arquivo dados/novidades.json no seu GitHub. Mudou lá,
      muda pra todo mundo, sem precisar gerar outro APK.
-     ex: 'https://raw.githubusercontent.com/SEU-USUARIO/quati-na-bolsa/main/docs/dados/novidades.json' */
+     ex: 'https://raw.githubusercontent.com/DonizeteCelista/primeiro-pregao/main/docs/dados/novidades.json' */
   NOVIDADES_URL: ''
 };

@@ -1,0 +1,17 @@
+{
+  "name": "quati-na-bolsa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jogo que ensina a operar na bolsa com empresas inventadas",
+  "scripts": {
+    "android": "npx cap add android && node recursos/preparar-android.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/app": "8.1.3",
+    "@capacitor/cli": "8.7.2",
+    "@capacitor/core": "8.7.2",
+    "@capacitor/filesystem": "8.1.7",
+    "@capacitor/share": "8.0.4"
+  }
+}

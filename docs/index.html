@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Quati na Bolsa</title>
+<meta name="theme-color" content="#16243f">
+<meta name="description" content="Jogo que ensina a operar na bolsa de valores com empresas inventadas e dinheiro de mentira.">
+<link rel="icon" href="icone.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="app">
+  <main id="tela"></main>
+  <nav id="abas" aria-label="Partes do jogo"></nav>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="folha"></div>
+  <div id="guia"></div>
+</div>
+<!-- a ordem dos arquivos importa: dados primeiro, telas por último -->
+<script src="js/config.js"></script>
+<script src="js/dados-empresas.js"></script>
+<script src="js/dados-cursos.js"></script>
+<script src="js/dados-extras.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/conta.js"></script>
+<script src="js/som.js"></script>
+<script src="js/online.js"></script>
+<script src="js/grafico.js"></script>
+<script src="js/telas-menu.js"></script>
+<script src="js/telas-jogo.js"></script>
+<script src="js/telas-extras.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

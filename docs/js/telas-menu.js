@@ -77,7 +77,7 @@ function passoCriar(){const e=novo.etapa;let h='';
   else{const p=PERFIS[novo.tipo];h=`<div style="display:grid;justify-items:center;gap:10px;text-align:center">${bicho(novo.tipo,120)}<h1>Você é ${p.nome}</h1><p class="g" style="font-size:1.1rem;color:var(--ambt)">${p.frase}</p><p>${p.desc}</p></div>
     <div class="fila" style="padding:0;justify-content:center">${Object.keys(PERFIS).map(k=>`<button class="chip ${k==novo.tipo?'on':''}" data-a="criarTipo" data-k="${k}">${PERFIS[k].nome}</button>`).join('')}</div>
     <h3>Escolha seu bicho</h3><div class="avs">${Object.keys(BICHOS).map(k=>`<button class="${k==novo.avatar?'on':''}" data-a="criarAv" data-k="${k}">${bicho(k,54)}</button>`).join('')}</div><button class="bt" data-a="criarFim">Começar com ${R$(CONFIG.BOAS_VINDAS)}</button>`;}
-  $('#tela').innerHTML=topo('Criar perfil')+`<div class="rola pilha" style="align-content:start;gap:18px">${h}</div>`;const n=$('#nome');if(n){n.focus();n.onkeydown=x=>{if(x.key=='Enter')AC.criarNome();};
+  $('#tela').innerHTML=topo('Criar perfil')+`<div class="rola pilha" style="align-content:start;gap:18px">${h}</div>`;const n=$('#nome');if(n){n.focus();n.onkeydown=x=>{if(x.key=='Enter')AC.criarNome();};}}
 AC.criarNome=()=>{const n=$('#nome').value.trim().replace(/\s+/g,' ');if(n.length<2)return toast('Escreva um apelido com pelo menos 2 letras.');novo.nome=n;novo.etapa=1;passoCriar();};
 AC.criarResp=d=>{novo.resp.push(+d.i);novo.etapa++;if(novo.etapa>4){const s=novo.resp.reduce((a,b)=>a+b,0);novo.tipo=['tartaruga','capivara','quati','onca'][s<=2?0:s<=5?1:s<=8?2:3];novo.avatar=novo.tipo;}passoCriar();};
 AC.criarTipo=d=>{if(novo.avatar==novo.tipo)novo.avatar=d.k;novo.tipo=d.k;passoCriar();};AC.criarAv=d=>{novo.avatar=d.k;passoCriar();};

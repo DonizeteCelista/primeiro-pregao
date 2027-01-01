@@ -18,18 +18,21 @@ ouvintes.push((t,d)=>{
   if(t=='missao'){Som.tocar('medalha');toast(`${d.m.txt}: ${R$(d.m.r)} na conta.`,{b:'Missão cumprida',i:'missao',ms:4200});}
   if(t=='medalha'){Som.tocar('medalha');toast(d.m.desc,{b:`Medalha: ${d.m.nome}`,i:medalha(d.m.icone,d.m.metal,38),ms:4200,a:'verMed',d:{id:d.m.id}});}
   if(t=='insignia'&&d.i.id!='novato')toast('Escolha qual usar em Conquistas.',{b:`Insígnia: ${d.i.nome}`,i:insignia(d.i.id,32),ms:4200});
-  if(t=='nivel'){Som.tocar('nivel');const N={media:'Médias no gráfico',ifr:'Força (IFR) no gráfico',bandas:'Bandas no gráfico'};festa(`<div style="display:grid;justify-items:center;gap:8px;text-align:center">${avatar(E.perfil.avatar,120)}<h1 style="font-size:2rem">Nível ${d.n}</h1><p class="licao">Agora você é <b>${tituloNivel(d.n)}</b>.</p></div>${d.abriu.length?`<div class="caixa"><h3>Você liberou</h3>${d.abriu.map(k=>`<p>${N[k]}</p>`).join('')}</div>`:''}<button class="bt" data-a="fecharFolha">Continuar</button>`);}
+  if(t=='nivel'){Som.tocar('nivel');const N={media:'Médias no gráfico',ifr:'Força (IFR) no gráfico',bandas:'Bandas no gráfico'};festa(`<div style="display:grid;gap:8px"><h1 style="font-size:2.6rem">Nível ${d.n}</h1><p class="licao">Agora você é <b>${tituloNivel(d.n)}</b>.</p></div>${d.abriu.length?`<div class="caixa"><h3>Você liberou</h3>${d.abriu.map(k=>`<p>${N[k]}</p>`).join('')}</div>`:''}<button class="bt" data-a="fecharFolha">Continuar</button>`);}
+  if(t=='disciplina'&&!quieto)toast({exagero:'Uma empresa só ficou com dinheiro demais.',tudo:'Quase todo o dinheiro numa empresa só.',vinganca:'Você entrou de novo logo depois de perder.',demais:'Operações demais no mesmo dia.',tirouStop:'Operação sem stop.',semStop:'Operação encerrada sem stop.'}[d.k]||'',{b:`Disciplina ${d.d<0?'−':'+'}${Math.abs(d.d)}`,i:'escudo',ms:3600});
+  if(t=='semana')toast('Uma semana inteira dentro dos limites: disciplina e XP extra.',{b:'Semana responsável',i:'calendario',ms:4200});
+  if(t=='perfil'){const p=PERFIS[E.perfil.tipo];festa(`<h1>Seu estilo é ${p.nome}</h1><p class="licao">${p.desc}</p><p>Em ${d.n} operações, você usou em média ${d.fr}% do dinheiro em cada uma${d.semStop?` e deixou ${d.semStop} sem stop`:' e sempre com stop'}.</p><button class="bt" data-a="fecharFolha">Entendi</button><button class="bt calmo" data-a="mudaEstilo">Escolher outro</button>`);}
   if(t=='castigo'){S.pausado=true;S.parou=true;parar=true;festas.unshift(cartaoCastigo());setTimeout(()=>{if(S.tela=='empresa')Emp.painel();if(!$('#folha').classList.contains('on'))proximaFesta();},50);}
-  if(t=='fimDia'){S.fim=d;if(!quieto){if(S.modo=='sw')proximoDia();else resumoDia();}Online.enviar().catch(()=>{});}
+  if(t=='fimDia'){S.fim=d;if(!quieto){if(S.modo=='sw')proximoDia();else resumoDia();}Online.enviar().catch(()=>{});Online.mandarSalvo().catch(()=>{});}
   if(t=='novoDia'&&S.tela=='mercado'&&!quieto)listar();
 });
-function cartaoCastigo(){const c=E.castigo;if(!c)return'';return`<div style="display:grid;justify-items:center">${selo('escola',96)}</div><h1 class="meio">${c.tipo=='quebrou'?'O dinheiro acabou':'Hora de uma pausa pra estudar'}</h1><p class="meio">${c.tipo=='quebrou'?'Acontece com muita gente que começa. Aqui o prejuízo foi só virtual.':`Suas escolhas perderam ${Math.round(c.q)}% desde o melhor momento. Os bons param aqui, antes que piore.`}</p><p class="meio mut">Conclua uma aula com as perguntas e você volta a operar${c.tipo=='quebrou'?`, com ${R$(CONFIG.RECOMECO)} de recomeço`:''}. Encerrar operações continua liberado.</p><button class="bt" data-a="aulaDireta" data-id="${aulaSugerida()}">Fazer uma aula agora</button><button class="bt calmo" data-a="fecharFolha">Depois</button>`;}
+function cartaoCastigo(){const c=E.castigo;if(!c)return'';return`${selo('escola',64)}<h1>${c.tipo=='quebrou'?'O dinheiro acabou':'Hora de uma pausa pra estudar'}</h1><p>${c.tipo=='quebrou'?'Acontece com muita gente que começa. Aqui o prejuízo foi só virtual.':`Suas escolhas perderam ${Math.round(c.q)}% desde o melhor momento. Os bons param aqui, antes que piore.`}</p><p class="mut">Conclua uma aula com as perguntas e você volta a operar${c.tipo=='quebrou'?`, com ${R$(CONFIG.RECOMECO)} de recomeço`:''}. Encerrar operações continua liberado.</p><button class="bt" data-a="aulaDireta" data-id="${aulaSugerida()}">Fazer uma aula agora</button><button class="bt calmo" data-a="fecharFolha">Depois</button>`;}
 /* sugere primeiro proteção e cabeça fria, depois a primeira que faltar */
 function aulaSugerida(){for(const m of['m4','m9','m6','m3','m5','m1','m2','m7','m8','m10'])for(let i=0;i<4;i++)if(!E.aulas[m+'-'+i])return m+'-'+i;return'm4-'+Math.floor(Math.random()*4);}
 AC.verCastigo=()=>E.castigo&&folha(cartaoCastigo());
 
 /* ---------- 2. CLIQUES ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled){if(e.target.id=='folha'&&!S.travado)fecharFolha();return;}const f=AC[b.dataset.a];if(f){if(b.matches('.chip,.item,.bt,.op,.grade button'))Som.tocar('toque');f(b.dataset,b);}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(Tut.on&&b&&!Tut.deixa(b))return;if(!b||b.disabled){if(e.target.id=='folha'&&!S.travado)fecharFolha();return;}const f=AC[b.dataset.a];if(f){if(b.matches('.chip,.item,.bt,.op,.grade button'))Som.tocar('toque');f(b.dataset,b);}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')voltar();if(e.key==' '&&JOGO.includes(S.tela)&&!/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();AC.play();}});
 
 /* ---------- 3. O TEMPO ---------- */
@@ -37,7 +40,7 @@ let antes=0,ultTexto=0,ultSalvo=0;
 function quadro(agora){
   requestAnimationFrame(quadro);const dt=Math.min(.25,(agora-antes)/1000);antes=agora;if(!E||!JOGO.includes(S.tela))return;
   /* o tempo só anda com a tela livre: nada muda enquanto você decide */
-  const livreTela=!$('#folha').classList.contains('on')&&!$('#guia').classList.contains('on')&&!(S.tela=='empresa'&&Emp.fase=='proteger');
+  const livreTela=!$('#folha').classList.contains('on')&&!(S.tela=='empresa'&&Emp.fase=='proteger');
   if(!S.pausado&&livreTela&&!E.fechado)passarTempo(dt*velReal());
   if(S.tela=='empresa')Emp.quadro();
   if(agora-ultTexto>(S.tela=='mercado'?500:200)){ultTexto=agora;atualizar();}
@@ -47,10 +50,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)salvar();})
 
 /* ---------- 4. LIGAR O JOGO ---------- */
 (async()=>{
-  carregar();if(E)sortearMissoes();tema();T.inicio();$('#app').classList.add('cheia');requestAnimationFrame(quadro);
+  ligarIdioma();carregar();if(E)sortearMissoes();tema();T.inicio();requestAnimationFrame(quadro);
   document.fonts?.ready.then(()=>S.tela=='inicio'&&T.inicio());
   const P=window.Capacitor?.Plugins;if(P?.App)P.App.addListener('backButton',()=>{if(!voltar())P.App.exitApp();});   // botão voltar do Android
   if(E)Online.enviar().catch(()=>{});
+  let g=0;try{g=localStorage.getItem('pregao-google');}catch(e){}if(Online.podeGoogle()&&g)Online.abrirAuth().then(()=>S.tela=='inicio'&&T.inicio()).catch(()=>{});else if(Online.podeGoogle())Online.abrirAuth().catch(()=>{});   // já deixa pronto: o navegador só abre a janela do Google na hora do clique
   const n=await Online.novidades();if(n&&E){if(typeof n.aviso=='string'&&n.aviso&&E.ultAviso!=n.aviso){E.ultAviso=n.aviso;festa(`<h1>Novidade</h1><p class="licao">${esc(n.aviso)}</p><button class="bt" data-a="fecharFolha">Entendi</button>`);}
     const p=n.presente;E.pegos=E.pegos||{};if(p&&p.id&&p.valor>0&&p.valor<=500&&!E.pegos[p.id]){E.pegos[p.id]=1;depositar(+p.valor,'Presente');toast(`${R$(+p.valor)} de presente na sua conta.`,{i:'presente',ms:5000});}salvar();}
 })();

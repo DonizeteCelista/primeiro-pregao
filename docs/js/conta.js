@@ -7,25 +7,29 @@ let E=null;                                   // E = estado salvo do jogador
 const ouvintes=[];                            // a tela se inscreve aqui pra receber avisos
 const evento=(tipo,d={})=>ouvintes.forEach(f=>f(tipo,d));
 const hojeReal=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-const R$=(v,sinal)=>{const s=Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const neg=v<=-.005;return(neg?'−':sinal?'+':'')+'R$\u00a0'+s;};
-const pct=(v,c=2)=>(v<=-.005?'−':'+')+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c})+'%';
+const R$=(v,sinal)=>{const s=Math.abs(v).toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2});const neg=v<=-.005;return(neg?'−':sinal?'+':'')+'R$\u00a0'+s;};
+const pct=(v,c=2)=>(v<=-.005?'−':'+')+Math.abs(v).toLocaleString(LOC,{minimumFractionDigits:c,maximumFractionDigits:c})+'%';
 
-const AJUSTES_PADRAO=()=>({...CONFIG.TAXAS,corretora:'digital',tema:'noite',som:true,vibrar:true,cores:'verde',letra:1,pausarEvento:true,pedirProtecao:true,freio:null,stop:null,alvo:null,velDt:1,velSw:1,tempoDia:'5m',tempoSwing:'D',medias:false,bandas:false,ifr:false,volume:true,estilo:'velas',online:true});
+const AJUSTES_PADRAO=()=>({...CONFIG.TAXAS,corretora:'digital',tema:'dia',visual:2,som:true,vibrar:true,cores:'verde',letra:1,pausarEvento:true,pedirProtecao:true,freio:null,stop:null,alvo:null,velDt:1,velSw:1,tempoDia:'5m',tempoSwing:'D',medias:false,bandas:false,ifr:false,volume:true,estilo:'velas',online:true});
 
 /* ---------- 1. CRIAR, SALVAR E CARREGAR ---------- */
-function criarPerfil({nome,tipo,avatar}){
-  E={v:1,uid:Math.random().toString(36).slice(2,10)+Date.now().toString(36),perfil:{nome,tipo,avatar,insig:'novato',desde:hojeReal()},sem:Math.floor(Math.random()*2e9),t:{d:0,s:0},fechado:false,
-     caixa:0,cotas:0,depositos:0,cotaPico:1,pos:[],ordens:[],hist:[],curva:[],prox:1,xp:0,est:{},medalhas:{},insignias:{novato:1},aulas:{},certs:{},
+function criarPerfil({nome,tipo,avatar,genero}){
+  E={v:1,uid:Math.random().toString(36).slice(2,10)+Date.now().toString(36),perfil:{nome,tipo,avatar,genero:genero||'n',insig:'novato',desde:hojeReal()},sem:Math.floor(Math.random()*2e9),t:{d:0,s:0},fechado:false,
+     caixa:0,reserva:0,disc:50,sem7:{ops:0,falhas:0,cota:1},leve:-9999,cotas:0,depositos:0,cotaPico:1,pos:[],ordens:[],hist:[],curva:[],prox:1,xp:0,est:{},medalhas:{},insignias:{novato:1},aulas:{},certs:{},
      fisco:{dt:0,ac:0,fi:0,et:0,vend:0,pDt:0,pAc:0,pFi:0,devido:0,mes:0},login:{data:'',seq:0},missoes:{data:'',l:[]},castigo:null,favs:[],riscos:{},alertas:[],lidas:{},avisos:[],aj:AJUSTES_PADRAO(),tour:0,diaIni:0,ult:{}};
-  Motor.iniciar(E.sem,0);depositar(CONFIG.BOAS_VINDAS,'Boas-vindas');E.diaIni=pat();curva();salvar();
+  Motor.iniciar(E.sem,0,E.leve);depositar(CONFIG.BOAS_VINDAS,'Boas-vindas');E.diaIni=pat();curva();salvar();
 }
 let podeSalvar=true;
 function salvar(){if(!E||!podeSalvar)return;try{localStorage.setItem(CHAVE,JSON.stringify(E));}catch(e){evento('erro',{txt:'Não consegui salvar. O espaço do aparelho pode estar cheio.'});}}
 function carregar(){let s=null;try{s=localStorage.getItem(CHAVE)||localStorage.getItem(CHAVE_ANTIGA);}catch(e){}if(!s)return false;return abrirSalvo(s);}
 /* traz jogos salvos da versão 1.0 pro formato novo */
 function atualizarSalvo(x){const t={tartaruga:'cauteloso',capivara:'equilibrado',quati:'curioso',onca:'arrojado'},v=['quati','tartaruga','capivara','onca','tucano','tatu','lobo','arara','sagui','coruja'];x.perfil.tipo=t[x.perfil.tipo]||x.perfil.tipo;const i=v.indexOf(x.perfil.avatar);if(i>=0)x.perfil.avatar='p'+(i+1);
+  /* versão 1.2: avatares novos, disciplina e reserva */
+  if(!avOk(x.perfil.avatar))x.perfil.avatar=avSorteia(x.perfil.genero||'n',rng(x.sem||1,77));
+  if(x.disc==null){x.disc=50;x.reserva=0;x.sem7={ops:0,falhas:0,cota:1};x.leve=x.t.d+HIST+1;}
+  if(x.aj&&x.aj.visual!=2){x.aj.visual=2;x.aj.tema='dia';}
   for(const k in x.riscos||{})x.riscos[k]=x.riscos[k].filter(r=>r.al);}
-function abrirSalvo(s){try{const x=JSON.parse(s);if(x&&x.perfil)atualizarSalvo(x);if(!x||!x.perfil||!x.t||!Array.isArray(x.pos)||!isFinite(x.caixa)||!PERFIS[x.perfil.tipo]||!AVATARES[x.perfil.avatar])return false;x.aj={...AJUSTES_PADRAO(),...x.aj};E=x;Motor.iniciar(E.sem,E.t.d);
+function abrirSalvo(s){try{const x=JSON.parse(s);if(x&&x.perfil)atualizarSalvo(x);if(!x||!x.perfil||!x.t||!Array.isArray(x.pos)||!isFinite(x.caixa)||!PERFIS[x.perfil.tipo])return false;x.aj={...AJUSTES_PADRAO(),...x.aj};E=x;Motor.iniciar(E.sem,E.t.d,E.leve);
   if(E.fechado||E.t.s>=SEG_DIA){E.t.s=SEG_DIA;E.fechado=true;proximoDia();}          // o jogo sempre começa com o pregão aberto
   return true;}catch(e){return false;}}
 
@@ -33,7 +37,7 @@ function abrirSalvo(s){try{const x=JSON.parse(s);if(x&&x.perfil)atualizarSalvo(x
 const preco=a=>Motor.preco(a,E.t.d,E.t.s);
 const valorPos=(p,pr=preco(p.a))=>p.dir>0?p.q*pr:p.q*(2*p.pm-pr);
 const lucroPos=(p,pr=preco(p.a))=>p.dir*(pr-p.pm)*p.q;
-const pat=()=>E.caixa+E.pos.reduce((s,p)=>s+valorPos(p),0);
+const pat=()=>E.caixa+(E.reserva||0)+E.pos.reduce((s,p)=>s+valorPos(p),0);
 const reservado=()=>E.ordens.reduce((s,o)=>s+o.q*o.preco+custo(o.q*o.preco,o.modo=='dt'),0);
 const livre=()=>Math.max(0,cent(E.caixa-reservado()));
 const cota=()=>E.cotas>0?Math.max(.01,pat()/E.cotas):1;       // valor da cota: mede o rendimento sem contar os presentes
@@ -57,6 +61,22 @@ function checarFreio(a,valor,modo){
   return null;
 }
 
+/* ---------- 3b. DISCIPLINA (0 a 100) ----------
+   Sobe com operações pequenas, stop e reserva. Cai com exagero.
+   Ela multiplica o XP: de 0,4x (sem cuidado) até 1,6x (exemplar). */
+const DISC={stop:2,semStop:-3,pequena:2,limite:1,exagero:-8,tudo:-14,vinganca:-6,demais:-4,tirouStop:-3,reserva:1,semReserva:-2,aula:2,semana:4};
+function disciplina(k){const a=E.disc;E.disc=Math.max(0,Math.min(100,a+DISC[k]));maximo('maxDisc',E.disc);if(DISC[k]<-2){E.sem7.falhas++;evento('disciplina',{k,d:DISC[k]});}}
+const multXP=()=>.4+E.disc*.012;
+/* quanto o tamanho da operação vale em XP */
+const pesoTam=f=>f<=15?1.6:f<=30?1.3:f<=(limiteFreio()||55)?1:f<=90?.35:.1;
+/* dinheiro separado, que rende um pouco por dia de pregão */
+const RENDE=.0003;
+function guardar(v){v=cent(Math.min(v,livre()));if(!(v>0))return 0;E.caixa=cent(E.caixa-v);E.reserva=cent(E.reserva+v);soma('guardou');maximo('maxReserva',E.reserva);conferir();salvar();return v;}
+function resgatar(v){v=cent(Math.min(v,E.reserva));if(!(v>0))return 0;E.reserva=cent(E.reserva-v);E.caixa=cent(E.caixa+v);salvar();return v;}
+/* quem escolheu "descobrir depois" recebe o estilo depois de 10 operações */
+function descobrirPerfil(){if(E.perfil.tipo!='auto'||est('ops')<10)return;const h=E.hist.slice(0,15),m=f=>h.reduce((s,x)=>s+f(x),0)/h.length,fr=m(x=>x.frac||30),st=m(x=>x.stop?Math.min(12,Math.abs(x.pe-x.stop)/x.pe*100*(x.modo=='dt'?2.5:1)):11),p=fr/18+st/3;
+  E.perfil.tipo=p<1.9?'cauteloso':p<3.2?'equilibrado':p<5?'curioso':'arrojado';evento('perfil',{fr:Math.round(fr),semStop:h.filter(x=>!x.stop).length,n:h.length});}
+
 /* ---------- 4. COMPRAR ---------- */
 function abrir(a,modo,dir,q,pr,via='agora',stop=null,alvo=null){
   const v=q*pr,c=custo(v,modo=='dt');
@@ -70,6 +90,8 @@ function abrir(a,modo,dir,q,pr,via='agora',stop=null,alvo=null){
   if(p){p.pm=(p.pm*p.q+v)/(p.q+q);p.q+=q;p.custo+=c;p.n++;p.du=E.t.d;if(stop)p.stop=stop;if(alvo)p.alvo=alvo;}
   else{p={id:E.prox++,a,modo,dir,q,pm:pr,custo:c,stop,alvo,d0:E.t.d,du:E.t.d,s0:E.t.s,n:1,q0:q,nota:''};E.pos.push(p);}
   E.est.emp=E.est.emp||{};E.est.emp[a]=1;maximo('maxSetores',new Set(E.pos.map(p=>ATIVOS[p.a].setor)).size);
+  {const f=E.pos.filter(x=>x.a==a).reduce((s,x)=>s+valorPos(x,pr),0)/pat()*100,l=limiteFreio()||55;p.frac=Math.max(p.frac||0,f);if(f>90)disciplina('tudo');else if(f>l+1)disciplina('exagero');else disciplina(f<=15?'pequena':'limite');
+   const d=E.hist.filter(x=>x.d1==E.t.d&&x.modo=='dt');if(modo=='dt'&&d.length>=10)disciplina('demais');if(modo=='dt'&&d[0]&&d[0].lucro<0&&E.t.s-d[0].s1<300)disciplina('vinganca');}
   if(via!='agora')soma('limites');
   E.ult[a]=E.t.d;evento('compra',{p,q,pr,via});conferir();salvar();return{p,c};
 }
@@ -88,14 +110,15 @@ function fechar(p,q,pr,motivo='manual'){
   p.custo-=ce;p.q-=q;if(p.q<=0)E.pos=E.pos.filter(x=>x!==p);
   /* anota pro imposto */
   const s=ATIVOS[p.a].setor,F=E.fisco;if(mesmoDia)F.dt+=lucro;else if(s=='fii')F.fi+=lucro;else if(s=='etf')F.et+=lucro;else F.ac+=lucro;if(!mesmoDia&&s!='fii'&&s!='etf')F.vend+=q*pr;
-  const h={id:E.prox++,a:p.a,modo:p.modo,dir:p.dir,q,pe:p.pm,ps:pr,lucro,pc,d0:p.d0,s0:p.s0,d1:E.t.d,s1:E.t.s,motivo,stop:p.stop,alvo:p.alvo,nota:p.nota||'',custo:cent(c+ce)};
+  const h={id:E.prox++,a:p.a,modo:p.modo,dir:p.dir,q,pe:p.pm,ps:pr,lucro,pc,d0:p.d0,s0:p.s0,d1:E.t.d,s1:E.t.s,motivo,stop:p.stop,alvo:p.alvo,nota:p.nota||'',frac:Math.round(p.frac||0),custo:cent(c+ce)};
   E.hist.unshift(h);if(E.hist.length>400)E.hist.pop();
   /* contadores */
   soma('ops');soma(p.modo);maximo('maiorPrazo',E.t.d-p.d0);if(p.stop)soma('comStop');
   if(lucro>0){soma('ganhos');soma('seq');maximo('melhorSeq',est('seq'));if(p.dir<0)soma('vendidoGanho');}else if(lucro<0)E.est.seq=0;
   soma('lucroTotal',lucro);if(motivo=='stop')soma('stops');if(motivo=='alvo')soma('alvos');
   /* experiência: disciplina vale mais que sorte. Depois de 12 no dia, quase não rende */
-  const nd=E.hist.filter(x=>x.d1==E.t.d).length;let x=nd>12?1:8+(p.stop?10:0)+(p.alvo?4:0)+(lucro>0?8:0)+(h.nota?4:0);
+  const nd=E.hist.filter(x=>x.d1==E.t.d).length;const pw=pesoTam(p.frac||30);let x=nd>12?1:Math.max(1,Math.round((8+(p.stop?10:0)+(p.alvo?4:0)+(lucro>0?8:0))*pw*multXP()));
+  disciplina(p.stop?'stop':'semStop');E.sem7.ops++;if((p.frac||99)<=15)soma('pequenas');descobrirPerfil();
   ganharXP(x);evento('venda',{h,x});checarCastigo();conferir();salvar();return h;
 }
 
@@ -118,8 +141,11 @@ function passarTempo(seg){
 }
 let parar=false;                              // a tela liga isto pra congelar o tempo quando algo acontece
 function zerarDia(){for(const p of E.pos.filter(p=>p.modo=='dt')){const h=fechar(p,p.q,cent(Motor.caminho(p.a,E.t.d+HIST)[5700]),'fim do dia');evento('disparo',{tipo:'fim',h,a:p.a});}E.ordens=E.ordens.filter(o=>o.modo!='dt');}
-function fimDoDia(){E.t.s=SEG_DIA;E.fechado=true;soma('dias');curva();const ops=E.hist.filter(h=>h.d1==E.t.d);checarCastigo();conferir();salvar();evento('fimDia',{res:pat()-E.diaIni,ops});}
+function fimDoDia(){E.t.s=SEG_DIA;E.fechado=true;soma('dias');
+  if(E.pos.length){const so=(E.caixa+E.reserva)/pat();if(so>=.2)disciplina('reserva');else if(so<.05)disciplina('semReserva');}
+  if(E.t.d%5==4){const w=E.sem7;if(w.ops>0&&!w.falhas&&cota()>=w.cota*.95){soma('semanas');disciplina('semana');ganharXP(30);evento('semana',{});}E.sem7={ops:0,falhas:0,cota:cota()};}curva();const ops=E.hist.filter(h=>h.d1==E.t.d);checarCastigo();conferir();salvar();evento('fimDia',{res:pat()-E.diaIni,ops});}
 function proximoDia(){
+  if(E.reserva>0)E.reserva=+(E.reserva*(1+RENDE)).toFixed(4);
   E.t.d++;E.t.s=0;E.fechado=false;const i=E.t.d+HIST;Motor.estender(E.t.d);Motor.limparDia(i);
   let tot=0;for(const dv of Motor.divs[i])for(const p of E.pos)if(p.a==dv.a){const v=cent(dv.val*p.q);if(p.dir>0){E.caixa=cent(E.caixa+v);tot+=v;soma('divs');}else E.caixa=cent(E.caixa-v);}
   if(tot>0){soma('divTotal',tot);evento('dividendo',{v:tot});}
@@ -162,7 +188,7 @@ function checarCastigo(){
   if(E.castigo){E.ordens=[];evento('castigo',{});}
 }
 function sairDoCastigo(){if(!E.castigo||est('aulasTot')<=E.castigo.n)return false;const t=E.castigo.tipo;E.castigo=null;E.cotaPico=cota();soma('voltas');if(t=='quebrou'){depositar(CONFIG.RECOMECO,'Recomeço');E.cotaPico=cota();}conferir();salvar();evento('livre',{t});return true;}
-function concluirAula(id){const nova=!E.aulas[id];E.aulas[id]=1;soma('aulasTot');ganharXP(nova?40:6);conferir();salvar();return nova;}
+function concluirAula(id){const nova=!E.aulas[id];E.aulas[id]=1;soma('aulasTot');if(nova)disciplina('aula');ganharXP(nova?40:6);conferir();salvar();return nova;}
 
 /* ---------- 11. CALENDÁRIO DO JOGO ---------- */
 const SEMANA=['segunda','terça','quarta','quinta','sexta'];

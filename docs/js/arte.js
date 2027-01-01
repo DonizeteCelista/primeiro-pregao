@@ -49,55 +49,90 @@ const ICONES = {
   lapis:'<path d="M4 20l1-4.500L16 4.500 19.500 8 8.500 19z"/>',
   certificado:'<rect x="3" y="4" width="18" height="12" rx="1.500"/><path d="M7 8h10M7 11.500h5"/><circle cx="16" cy="15.500" r="2.600"/><path d="M14.500 17.500V22l1.500-1 1.500 1v-4.500"/>'
 };
-function ic(nome, t=22){ return `<svg class="ic" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[nome]||''}</svg>`; }
+function ic(nome, t=22){ return `<svg class="ic" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${ICONES[nome]||''}</svg>`; }
 
-/* ---------- 2. FOTOS DE PERFIL (retratos, 100x100) ----------
-   pele, cabelo, corte, roupa, fundo e detalhes. Pra criar outra foto,
-   copie uma linha de AVATARES e troque as cores. */
-const CORTES={
- curto:c=>['',`<path d="M29 45c-3-20 7-31 22-31 14 0 23 9 20 31-2-9-6-13-11-15-9 2-19 1-25-1-3 4-5 8-6 16z" fill="${c}"/>`],
- lado:c=>['',`<path d="M28 46c-4-22 8-33 24-33 15 0 23 12 20 33-2-6-3-12-8-17-8 1-20-1-27-7 0 8-6 13-9 24z" fill="${c}"/>`],
- longo:c=>[`<path d="M24 84c-3-20-3-36 1-50 4-14 14-21 25-21s21 7 25 21c4 14 4 30 1 50z" fill="${c}"/>`,`<path d="M29 50c-1-15 5-22 14-26 8 6 19 9 28 9 1 5 1 10 0 17 5-24-6-35-21-35S24 26 29 50z" fill="${c}"/>`],
- chanel:c=>[`<path d="M25 66c-4-14-4-25 0-35 4-12 14-18 25-18s21 6 25 18c4 10 4 21 0 35z" fill="${c}"/>`,`<path d="M30 46c0-10 2-15 4-18h32c2 3 4 8 4 18 5-22-5-31-20-31s-25 9-20 31z" fill="${c}"/>`],
- coque:c=>[`<circle cx="50" cy="12" r="10" fill="${c}"/>`,`<path d="M29 46c-3-20 6-31 21-31s24 11 21 31c-3-10-9-16-21-16s-18 6-21 16z" fill="${c}"/>`],
- cacheado:c=>[`<g fill="${c}"><circle cx="28" cy="34" r="12"/><circle cx="72" cy="34" r="12"/><circle cx="25" cy="50" r="11"/><circle cx="75" cy="50" r="11"/><circle cx="38" cy="20" r="13"/><circle cx="62" cy="20" r="13"/><circle cx="50" cy="16" r="12"/></g>`,`<path d="M30 42c2-8 8-13 20-13s18 5 20 13c2-14-6-24-20-24s-22 10-20 24z" fill="${c}"/>`],
- crespo:c=>['',`<path d="M28 42c-4-20 8-31 22-31s26 11 22 31c-3-7-5-10-9-12-8-2-18-2-26 0-4 2-6 5-9 12z" fill="${c}"/>`],
- calvo:c=>['',`<path d="M29 50c-3-6-2-14 1-17 1 5 1 10 0 16zM71 50c3-6 2-14-1-17-1 5-1 10 0 16z" fill="${c}"/>`]
+/* ---------- 2. AVATARES ----------
+   Cada avatar é um código curto: "v" + 10 letras/números, um pra cada
+   parte do desenho (pele, cabelo, cor do cabelo, roupa...). Assim cabe
+   em qualquer lugar e dá milhões de combinações. */
+const AV={
+ pele:['#f6d3b3','#edbd94','#dca077','#c58458','#a2663f','#7d4a2e','#5a3322','#f3c9b6'],
+ corCab:['#17131a','#3b241b','#6b3f23','#a5652f','#d9a84e','#b8442a','#8f8c92','#e6e3df','#3f6fb5','#c0508a','#3f8f6a'],
+ corRoupa:['#3a0b22','#1f5c49','#e9dfd2','#c8402f','#2f478f','#f0b92e','#5d6b3a','#23232a','#d88aa0','#7fb9c9'],
+ fundo:['#b9e3cf','#ffe14a','#f3a98f','#c3b5ea','#9fcbe8','#e9dfd2','#e77f8c','#86b38b'],
+ corte:{m:[0,1,2,3,4,5,6,7,8,9],f:[10,11,12,13,14,15,16,17,18,19,20,21,7],n:[0,1,2,3,6,7,8,9,10,12,13,14,17,18,19]}, nCorte:22,
+ nomes:{corte:['Curto','De lado','Topete','Raspado','Careca','Calvo','Crespo','Dreads','Coque alto','Ondulado','Longo liso','Longo ondulado','Chanel','Franja','Coque','Rabo de cavalo','Tranças','Cacheado','Black power','Pixie','Turbante','Hijab'],roupa:['Camiseta','Gola V','Gravata','Blazer','Moletom','Gola alta','Regata','Listrada'],barba:['Sem barba','Cheia','Cavanhaque','Bigode','Por fazer'],oculos:['Sem óculos','Redondo','Quadrado','Escuro','Gatinho'],extra:['Nada','Brinco','Fone','Boné','Chapéu','Faixa','Argola'],rosto:['Sorriso','Sorriso e cílios','Risada','Risada e cílios','Sério','Sério e cílios']}
 };
-function retrato(o){const[tras,frente]=CORTES[o.corte](o.cab),e='#22202a';
-  return `${tras}<path d="M10 100c2-19 15-26 40-26s38 7 40 26z" fill="${o.roupa}"/>${o.gola?`<path d="M39 74l11 13 11-13 5 3-9 20H43l-9-20z" fill="#fff"/><path d="M47 87h6l3 13H44z" fill="${o.gola}"/>`:''}<path d="M42 62h16v13c-3 6-13 6-16 0z" fill="${o.pele}"/><path d="M42 66c5 4 11 4 16 0v5c-5 4-11 4-16 0z" fill="#000" opacity=".12"/>
-  <circle cx="29" cy="47" r="4.500" fill="${o.pele}"/><circle cx="71" cy="47" r="4.500" fill="${o.pele}"/><path d="M50 21c14 0 21 9 21 24 0 15-9 25-21 25s-21-10-21-25c0-15 7-24 21-24z" fill="${o.pele}"/>
-  ${o.barba?`<path d="M29 46c1 17 9 26 21 26s20-9 21-26c-2 7-5 10-9 10-4-2-20-2-24 0-4 0-7-3-9-10z" fill="${o.barba}"/><path d="M44 61c4 2 8 2 12 0" stroke="${o.pele}" stroke-width="2.500" stroke-linecap="round" fill="none"/>`:'<path d="M43 59c4 4 10 4 14 0" stroke="#8d3f3a" stroke-width="2.600" stroke-linecap="round" fill="none"/>'}
-  <circle cx="41" cy="45" r="2.700" fill="${e}"/><circle cx="59" cy="45" r="2.700" fill="${e}"/><path d="M36.500 39.500c3-2 6-2 8.500-.5M55 39c2.500-1.500 5.500-1.500 8.500.5" stroke="${o.cab}" stroke-width="2.300" stroke-linecap="round" fill="none"/><path d="M50 46v6.500h-2.500" stroke="#000" opacity=".25" stroke-width="2" stroke-linecap="round" fill="none"/>
-  ${frente}${o.oculos?`<g fill="none" stroke="${o.oculos}" stroke-width="2.300"><rect x="33.500" y="39.500" width="14" height="11" rx="4"/><rect x="52.500" y="39.500" width="14" height="11" rx="4"/><path d="M47.500 44h5"/></g>`:''}`;}
-const AVATARES={
- p1:{nome:'Retrato 1',fundo:'#8fb8d9',pele:'#e9b98f',cab:'#3a2a22',corte:'curto',roupa:'#24406f',gola:'#c9553d'},
- p2:{nome:'Retrato 2',fundo:'#e8b98f',pele:'#c98a5e',cab:'#2a1c18',corte:'longo',roupa:'#1f6f5c'},
- p3:{nome:'Retrato 3',fundo:'#b9c98f',pele:'#7a4b33',cab:'#1d1614',corte:'crespo',roupa:'#e7e2d6',barba:'#1d1614'},
- p4:{nome:'Retrato 4',fundo:'#d8a9b5',pele:'#f0c8a4',cab:'#a8542f',corte:'chanel',roupa:'#3b3650',oculos:'#3b3650'},
- p5:{nome:'Retrato 5',fundo:'#a9b4d6',pele:'#e2ad82',cab:'#8c8f98',corte:'lado',roupa:'#3a4250',gola:'#2f7f9f',oculos:'#2b2f3a'},
- p6:{nome:'Retrato 6',fundo:'#f0cf7c',pele:'#8f5a3c',cab:'#231815',corte:'cacheado',roupa:'#b5473c'},
- p7:{nome:'Retrato 7',fundo:'#9fc7b8',pele:'#d79f74',cab:'#4a3527',corte:'calvo',roupa:'#4c6a3a',barba:'#4a3527'},
- p8:{nome:'Retrato 8',fundo:'#c7b3dc',pele:'#f2cfae',cab:'#d9b36a',corte:'coque',roupa:'#6a4a86'},
- p9:{nome:'Retrato 9',fundo:'#b8bcc4',pele:'#dba67c',cab:'#dfe1e6',corte:'chanel',roupa:'#285f7a',oculos:'#a04a3a'},
- p10:{nome:'Retrato 10',fundo:'#f2a98a',pele:'#edbf98',cab:'#17171d',corte:'lado',roupa:'#e7e2d6'}
-};
-function avatar(id,t=56){const b=AVATARES[id]||AVATARES.p1;return `<svg width="${t}" height="${t}" viewBox="0 0 100 100" role="img" aria-label="${b.nome}" class="avatar"><clipPath id="redondo"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#redondo)"><rect width="100" height="100" fill="${b.fundo}"/>${retrato(b)}</g></svg>`;}
-/* ícone grande dentro de um círculo, usado nos avisos */
-function selo(icone,t=84,cor='var(--sup2)'){return `<span style="display:grid;place-items:center;width:${t}px;height:${t}px;border-radius:50%;background:${cor};color:var(--ambt);flex:none">${ic(icone,Math.round(t*.52))}</span>`;}
-
-/* ---------- 3. LOGO ----------
-   O nome com três velas subindo no fim, como um gráfico. */
-function logo(larg=300, cor='#fff'){
-  return `<svg width="${larg}" viewBox="0 0 372 146" role="img" aria-label="${CONFIG.NOME}" class="logo"><g font-family="Gabarito,Nunito,sans-serif" fill="${cor}"><text x="6" y="44" font-size="42" font-weight="600">Primeiro</text><text x="2" y="124" font-size="94" font-weight="800" letter-spacing="-2">Pregão</text></g>
-  <g stroke-width="4" stroke-linecap="round"><path d="M314 76v56" stroke="#2fbf86"/><path d="M336 44v66" stroke="#2fbf86"/><path d="M358 8v72" stroke="#ffbe45"/></g><rect x="307" y="88" width="14" height="32" rx="3" fill="#2fbf86"/><rect x="329" y="58" width="14" height="38" rx="3" fill="#2fbf86"/><rect x="351" y="20" width="14" height="44" rx="3" fill="#ffbe45"/></svg>`;
+const CABELO=[
+ c=>['',`<path d="M28 45c-4-21 6-32 22-32s26 11 22 32c-2-8-4-12-7-15-9 3-21 3-30 0-3 3-5 7-7 15z" fill="${c}"/>`],
+ c=>['',`<path d="M27 47c-4-23 8-34 24-34s25 12 21 34c-2-7-4-12-8-16-11 2-22 0-28-5-1 8-6 12-9 21z" fill="${c}"/>`],
+ c=>['',`<path d="M28 43c-3-13 2-21 10-25 1-9 19-13 28-4 8 4 9 17 6 29-1-6-3-10-6-13-10-3-21-3-31 0-3 3-6 7-7 13z" fill="${c}"/>`],
+ c=>['',`<path d="M29 41c-1-16 8-23 21-23s22 7 21 23c-2-8-8-13-21-13s-19 5-21 13z" fill="${c}" opacity=".72"/>`],
+ ()=>['','<path d="M38 25c4-3 9-4 13-3" stroke="#fff" opacity=".35" stroke-width="3" stroke-linecap="round" fill="none"/>'],
+ c=>['',`<path d="M29 52c-4-6-3-15 1-19 1 6 1 12 0 19zM71 52c4-6 3-15-1-19-1 6-1 12 0 19z" fill="${c}"/>`],
+ c=>['',`<path d="M27 43c-3-8-3-22 3-28 9-6 31-6 40 0 6 6 6 20 3 28-2-6-5-11-9-13-8-2-20-2-28 0-4 2-7 7-9 13z" fill="${c}"/>`],
+ c=>[`<g stroke="${c}" stroke-width="7" stroke-linecap="round"><path d="M28 34l-5 40M34 30l-4 48M72 34l5 40M66 30l4 48M24 40l-5 24M76 40l5 24"/></g>`,`<path d="M27 44c-3-20 7-31 23-31s26 11 23 31c-5-10-11-15-23-15s-18 5-23 15z" fill="${c}"/><path d="M36 17l-3 13M44 14l-2 15M52 13v15M60 15l2 14" stroke="#000" opacity=".2" stroke-width="1.500"/>`],
+ c=>[`<circle cx="50" cy="10" r="8.500" fill="${c}"/>`,`<path d="M29 41c-2-17 7-25 21-25s23 8 21 25c-4-9-10-13-21-13s-17 4-21 13z" fill="${c}"/>`],
+ c=>[`<path d="M25 62c-5-10-4-36 4-44 10-8 32-8 42 0 8 8 9 34 4 44-8 4-42 4-50 0z" fill="${c}"/>`,`<path d="M28 48c-2-14 2-25 12-28 2 6 10 8 16 6 8-1 14 4 16 22 5-22-5-35-22-35S23 26 28 48z" fill="${c}"/>`],
+ c=>[`<path d="M23 90c-4-22-4-44 1-58 4-12 15-19 26-19s22 7 26 19c5 14 5 36 1 58z" fill="${c}"/>`,`<path d="M29 50c-1-16 6-22 21-29 15 7 22 13 21 29 6-25-5-37-21-37S23 25 29 50z" fill="${c}"/>`],
+ c=>[`<path d="M21 88c-5-5 0-10-2-17-3-7 3-11 2-18-2-22 11-40 29-40s31 18 29 40c-1 7 5 11 2 18-2 7 3 12-2 17-10 4-48 4-58 0z" fill="${c}"/>`,`<path d="M29 48c0-14 4-20 13-25 7 5 19 7 27 8 2 5 2 11 2 17 6-23-5-35-21-35S23 25 29 48z" fill="${c}"/>`],
+ c=>[`<path d="M24 68c-4-15-4-27 1-38 5-11 14-17 25-17s20 6 25 17c5 11 5 23 1 38z" fill="${c}"/>`,`<path d="M30 46c0-10 2-14 4-17h32c2 3 4 7 4 17 6-22-4-33-20-33S24 24 30 46z" fill="${c}"/>`],
+ c=>[`<path d="M23 86c-4-20-4-42 1-55 4-12 15-18 26-18s22 6 26 18c5 13 5 35 1 55z" fill="${c}"/>`,`<path d="M28 46c-4-22 6-33 22-33s26 11 22 33l-3-8c-12 3-26 3-38 0z" fill="${c}"/><path d="M40 20l-1 18M50 17v21M60 20l1 18" stroke="#000" opacity=".13" stroke-width="1.500"/>`],
+ c=>[`<circle cx="50" cy="10" r="11" fill="${c}"/>`,`<path d="M29 46c-3-21 6-32 21-32s24 11 21 32c-2-11-8-18-21-18s-19 7-21 18z" fill="${c}"/>`],
+ c=>[`<path d="M66 16c18-3 24 14 19 30-2 10 2 18-3 26-7-8-9-20-8-30-1-9-4-15-8-26z" fill="${c}"/>`,`<path d="M29 46c-3-21 6-32 21-32s24 11 21 32c-1-9-8-16-15-20-9 6-20 7-27 20z" fill="${c}"/>`],
+ c=>[`<g fill="${c}">${[46,56,66,76,85].map((y,i)=>`<ellipse cx="${26-i*.6}" cy="${y}" rx="${6.5-i*.5}" ry="6.500"/><ellipse cx="${74+i*.6}" cy="${y}" rx="${6.5-i*.5}" ry="6.500"/>`).join('')}</g>`,`<path d="M28 47c-3-22 6-34 22-34s25 12 22 34c-3-10-9-17-22-22-13 5-19 12-22 22z" fill="${c}"/><path d="M50 13v12" stroke="#000" opacity=".2" stroke-width="1.500"/>`],
+ c=>[`<g fill="${c}"><circle cx="27" cy="34" r="13"/><circle cx="73" cy="34" r="13"/><circle cx="23" cy="52" r="12"/><circle cx="77" cy="52" r="12"/><circle cx="25" cy="68" r="11"/><circle cx="75" cy="68" r="11"/><circle cx="38" cy="19" r="13"/><circle cx="62" cy="19" r="13"/><circle cx="50" cy="15" r="12"/></g>`,`<g fill="${c}"><circle cx="35" cy="27" r="8"/><circle cx="46" cy="23" r="8"/><circle cx="57" cy="23" r="8"/><circle cx="66" cy="28" r="7"/></g>`],
+ c=>[`<circle cx="50" cy="35" r="33" fill="${c}"/>`,`<path d="M29 42c2-10 9-15 21-15s19 5 21 15c3-16-6-25-21-25s-24 9-21 25z" fill="${c}"/>`],
+ c=>['',`<path d="M27 50c-4-25 6-37 23-37s27 12 23 37c-3-5-4-10-4-15-12 1-22-3-27-9-3 9-10 12-11 15-2 3-3 6-4 9z" fill="${c}"/>`],
+ (c,r)=>[`<path d="M30 20C26 4 44-2 52 6c10-6 26 2 20 15z" fill="${r}"/>`,`<path d="M27 40C26 20 36 11 50 11s24 9 23 29c-6-8-14-11-23-11s-17 3-23 11z" fill="${r}"/><path d="M29 33c8-10 20-15 36-15M34 22c8 0 24 4 36 13" stroke="#000" opacity=".16" stroke-width="2" fill="none"/>`],
+ (c,r)=>[`<path d="M18 100c-2-30-2-54 4-68 5-12 16-20 28-20s23 8 28 20c6 14 6 38 4 68z" fill="${r}"/>`,`<path fill-rule="evenodd" d="M50 10c18 0 27 14 27 36 0 20-10 34-27 34S23 66 23 46c0-22 9-36 27-36zm0 16c-13 0-18 9-18 21s7 23 18 23 18-11 18-23-5-21-18-21z" fill="${r}"/>`]
+];
+const ROUPA=[
+ (c,p)=>`<path d="M8 100c2-19 15-25 30-27 3 8 21 8 24 0 15 2 28 8 30 27z" fill="${c}"/>`,
+ (c,p)=>`<path d="M8 100c2-19 15-25 31-27l11 17 11-17c16 2 29 8 31 27z" fill="${c}"/>`,
+ (c,p)=>`<path d="M8 100c2-19 15-25 42-27 27 2 40 8 42 27z" fill="#f4f1ea"/><path d="M40 72l10 11-9 8-7-15zM60 72L50 83l9 8 7-15z" fill="#fff" stroke="#cfc8bc"/><path d="M47 83h6l4 17H43z" fill="${c}"/>`,
+ (c,p)=>`<path d="M30 75h40v25H30z" fill="#f4f1ea"/><path d="M8 100c2-19 14-25 30-28l10 28zM92 100c-2-19-14-25-30-28l-10 28z" fill="${c}"/><path d="M37 72l-6 14 12 14M63 72l6 14-12 14" stroke="#000" opacity=".25" stroke-width="2" fill="none"/>`,
+ (c,p)=>`<path d="M8 100c2-19 13-25 24-27 2-5 34-5 36 0 11 2 22 8 24 27z" fill="${c}"/><path d="M32 73c3 12 33 12 36 0" stroke="#000" opacity=".22" stroke-width="4" fill="none"/><path d="M43 83v11M57 83v11" stroke="#fff" opacity=".8" stroke-width="2" stroke-linecap="round"/>`,
+ (c,p)=>`<path d="M8 100c2-19 15-25 31-27V64h22v9c16 2 29 8 31 27z" fill="${c}"/><path d="M39 71h22" stroke="#000" opacity=".2" stroke-width="2"/>`,
+ (c,p)=>`<path d="M8 100c2-19 15-25 42-27 27 2 40 8 42 27z" fill="${p}"/><path d="M27 100c0-10 3-20 7-26h4c2 14 22 14 24 0h4c4 6 7 16 7 26z" fill="${c}"/>`,
+ (c,p)=>`<path d="M8 100c2-19 15-25 30-27 3 8 21 8 24 0 15 2 28 8 30 27z" fill="#f4f1ea"/><path d="M19 82h17M64 82h17M12 90h76M9 98h82" stroke="${c}" stroke-width="4"/>`
+];
+const d36=(s,i)=>parseInt(s[i+1],36)||0;
+const avOk=s=>/^v[0-9a-z]{10}$/.test(s||'');
+const avCod=a=>'v'+a.map(x=>x.toString(36)).join('');     // [pele,corte,corCab,roupa,corRoupa,barba,oculos,extra,fundo,rosto]
+function retrato(s){
+  const P=AV.pele[d36(s,0)%8],k=d36(s,1)%22,H=AV.corCab[d36(s,2)%11],RC=AV.corRoupa[d36(s,4)%10],b=d36(s,5)%5,o=d36(s,6)%5,x=d36(s,7)%7,ro=d36(s,9)%6,I='#231a22';
+  const[tras,frente]=CABELO[k](H,RC),cil=ro%2,sob=k==4||k==20||k==21?(H=='#e6e3df'?'#8f8c92':H):H;
+  const boca=ro<2?'<path d="M42 59c4 4.500 12 4.500 16 0" stroke="#8d3040" stroke-width="2.600" stroke-linecap="round" fill="none"/>':ro<4?'<path d="M41 57.500h18c-1 9-17 9-18 0z" fill="#7c2233"/><path d="M43 57.500h14v2.600H43z" fill="#fff"/>':'<path d="M43 60h14" stroke="#8d3040" stroke-width="2.600" stroke-linecap="round"/>';
+  const barba=['',`<path d="M29 47c0 17 8 28 21 28s21-11 21-28c-2 6-5 9-8 9-5-3-21-3-26 0-3 0-6-3-8-9z" fill="${H}"/>`,`<path d="M40 56c6-3 14-3 20 0 1 9-3 18-10 18s-11-9-10-18z" fill="${H}"/>`,`<path d="M38 57c4-5 9-4 12-2 3-2 8-3 12 2-5 2-9 1-12-.5-3 1.500-7 2.500-12 .5z" fill="${H}"/>`,`<path d="M30 50c1 15 8 22 20 22s19-7 20-22c-2 5-4 7-7 7-5-3-21-3-26 0-3 0-5-2-7-7z" fill="${H}" opacity=".28"/>`][b];
+  const oc=['','<g fill="none" stroke="#231a22" stroke-width="2.200"><circle cx="40.500" cy="45.500" r="7.500"/><circle cx="59.500" cy="45.500" r="7.500"/><path d="M48 45h4"/></g>','<g fill="none" stroke="#231a22" stroke-width="2.400"><path d="M32.500 39.500h15v11h-15zM52.500 39.500h15v11h-15zM47.500 43h5"/></g>','<g fill="#231a22"><path d="M31.500 40h17v5c0 5-4 7-8 7s-9-2-9-7zM51.500 40h17v5c0 5-5 7-9 7s-8-2-8-7z"/><path d="M47 40h6v2.500h-6z"/></g>','<g fill="none" stroke="#a52b45" stroke-width="2.400"><path d="M30.500 38.500c6 2 11 2 17 2 1 7-3 10-7 10s-8-3-10-12zM69.500 38.500c-6 2-11 2-17 2-1 7 3 10 7 10s8-3 10-12zM47.500 42.500h5"/></g>'][o];
+  const ex=['','<g fill="#ffd24a"><circle cx="28" cy="54" r="2.200"/><circle cx="72" cy="54" r="2.200"/></g>','<path d="M26 46C24 18 36 8 50 8s26 10 24 38" stroke="#231a22" stroke-width="4" fill="none"/><path d="M21 40h8v15h-8zM71 40h8v15h-8z" fill="#c8402f"/>',`<path d="M27 33C26 14 37 9 50 9s24 5 23 24z" fill="${RC}"/><path d="M25 33c12-5 38-5 57 1 4 2 3 5-1 5-18-4-40-4-56-1z" fill="${RC}"/><path d="M25 34c15-4 38-4 55 1" stroke="#000" opacity=".25" stroke-width="2" fill="none"/>`,'<path d="M31 29c0-16 7-22 19-22s19 6 19 22z" fill="#d9a84e"/><path d="M12 32c20-9 56-9 76 0-20 5-56 5-76 0z" fill="#e5bb68"/><path d="M31 26c12-3 26-3 38 0" stroke="#3a0b22" stroke-width="4" fill="none"/>','<path d="M28 31c12-6 32-6 44 0v6c-12-6-32-6-44 0z" fill="#c8402f"/>','<g fill="none" stroke="#ffd24a" stroke-width="2"><circle cx="27" cy="57" r="5"/><circle cx="73" cy="57" r="5"/></g>'][x];
+  const olho=(cx,l)=>`<ellipse cx="${cx}" cy="45.500" rx="2.700" ry="3.200" fill="${I}"/>${cil?`<path d="M${cx-4*l} 43.500c${2*l}-3 ${6*l}-3.500 ${8*l}-1l${2.5*l}-2" stroke="${I}" stroke-width="1.800" fill="none" stroke-linecap="round"/>`:''}`;
+  return `${x==3||x==4?tras.replace(/<circle cx="50" cy="1[0-5]"[^>]*>/,''):tras}${ROUPA[d36(s,3)%8](RC,P)}<path d="M41 60h18v13c-3 8-15 8-18 0z" fill="${P}"/><path d="M41 67c5 5 13 5 18 0v4c-5 5-13 5-18 0z" fill="#000" opacity=".13"/>${d36(s,3)%8==5?`<path d="M39 67h22v8H39z" fill="${RC}"/>`:''}
+  ${k==21?'':`<ellipse cx="28.500" cy="48" rx="4" ry="5.500" fill="${P}"/><ellipse cx="71.500" cy="48" rx="4" ry="5.500" fill="${P}"/>`}<path d="M50 20c14 0 21 10 21 25s-9 26-21 26-21-11-21-26 7-25 21-25z" fill="${P}"/>${barba}${boca}
+  <path d="M35.500 39.500c3-2.500 7-2.500 9.500-1M55 38.500c2.500-1.500 6.500-1.500 9.500 1" stroke="${sob}" stroke-width="${cil?2:2.700}" stroke-linecap="round" fill="none"/>${olho(40.5,-1)}${olho(59.5,1)}<path d="M50.500 47v6.500h-3" stroke="#000" opacity=".24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${frente}${oc}${ex}`;
 }
+function avatar(s,t=56){if(!avOk(s))s='v0010000000';return `<svg width="${t}" height="${t}" viewBox="0 0 100 100" class="avatar" role="img" aria-label="Foto de perfil" style="overflow:hidden"><rect width="100" height="100" fill="${AV.fundo[d36(s,8)%8]}"/>${retrato(s)}</svg>`;}
+/* sorteia um avatar combinando com a escolha (m, f ou n) */
+function avSorteia(g,r=Math.random){const n=x=>Math.floor(r()*x),c=AV.corte[g]||AV.corte.n,nat=r()<.88?n(6):6+n(5),m=g=='m'||(g!='f'&&r()<.5);
+  const cr=n(10);let fu=n(8);if((cr==2&&fu==5)||(cr==5&&fu==1)||(cr==9&&fu==4))fu=0;
+  return avCod([n(8),c[n(c.length)],nat,n(8),cr,m&&r()<.45?1+n(4):0,r()<.3?1+n(4):0,r()<.25?(m?[2,3,4,1][n(4)]:[1,6,2,5][n(4)]):0,fu,(r()<.6?0:r()<.7?2:4)+(m?0:1)]);}
+/* ícone grande, usado nos avisos */
+function selo(icone,t=84){return `<span style="display:grid;place-items:center;width:${t}px;height:${t}px;background:var(--marca);color:#3a0b22;flex:none">${ic(icone,Math.round(t*.55))}</span>`;}
+
+/* ---------- 3. SERRA ----------
+   A linha de cima é o dinheiro do jogador. As de baixo repetem o
+   desenho, como a gravura de uma cédula. */
+function serra(c){const W=480,H=300,n=96,mn=Math.min(...c),fx=(Math.max(...c)-mn)||1,X=.8,val=u=>{if(u>X)return Math.max(0,val(X)-(u-X)*2.2);const k=u/X*(c.length-1),j=Math.min(c.length-2,Math.floor(k));return(c[j]+(c[j+1]-c[j])*(k-j)-mn)/fx;};
+  let o='';const am=150;for(let k=0;k<30;k++){let p='';const f=Math.exp(-k*.06);for(let i=0;i<=n;i++){const u=i/n,y=54+am+k*9-val(u)*am*f+Math.sin(i*.55+k*1.9)*k*.14+Math.sin(i*.17-k*.6)*k*.2;p+=(i?'L':'M')+(u*(W+8)-4).toFixed(1)+' '+y.toFixed(1);}
+    o+=`<path d="${p}V${H+40}H-4z" fill="var(--campo)" stroke="var(--ink)" stroke-width="${k?1.2:4.5}" stroke-linejoin="round"/>`;}
+  return{svg:o,x:X*(W+8)-4,y:54+am-val(X)*am};}
 
 /* ---------- 4. MEDALHAS ---------- */
 const METAIS={bronze:['#c9814a','#8f5226','#f0b98a'],prata:['#b9c4d3','#7c8aa0','#eef3f9'],ouro:['#ffc53d','#c98a08','#fff0b8'],diamante:['#6fd3ef','#2b8fb4','#e2faff']};
 function medalha(icone,metal='bronze',t=64,ok=true){
   const [a,b,c]=ok?METAIS[metal]:['#8894a8','#6d7a90','#a6b1c2'];
-  return `<svg width="${t}" height="${t}" viewBox="0 0 64 64" class="medalha${ok?'':' apagada'}" aria-hidden="true"><path d="M18 2h12l6 16H26zM46 2H34l-6 16h10z" fill="${ok?'#d6452f':'#7c879b'}"/><path d="M34 2h12L36 18l-4-6z" fill="${ok?'#2f7fd1':'#8b96aa'}"/>
+  return `<svg width="${t}" height="${t}" viewBox="0 0 64 64" class="medalha${ok?'':' apagada'}" aria-hidden="true"><path d="M18 2h12l6 16H26zM46 2H34l-6 16h10z" fill="${ok?'#3a0b22':'#9a8b92'}"/><path d="M34 2h12L36 18l-4-6z" fill="${ok?'#00775a':'#a99ca2'}"/>
   <circle cx="32" cy="38" r="22" fill="${b}"/><circle cx="32" cy="36.500" r="21" fill="${a}"/><circle cx="32" cy="36.500" r="16" fill="none" stroke="${c}" stroke-width="2" opacity=".8"/>
   <g transform="translate(21 25.500) scale(.92)" fill="none" stroke="${ok?'#2a1c10':'#4d586b'}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" color="${ok?'#2a1c10':'#4d586b'}">${ICONES[icone]||''}</g></svg>`;
 }

@@ -36,13 +36,16 @@ No GitHub, abra o arquivo, clique no lápis, mude e clique em **Commit changes**
 | Nome, presente diário, taxas | `docs/js/config.js` |
 | Empresas | `docs/js/dados-empresas.js` |
 | Aulas e perguntas | `docs/js/dados-cursos.js` |
-| Medalhas, missões, notícias, dicionário | `docs/js/dados-extras.js` |
+| Medalhas, missões, notícias, apelidos do ranking, dicionário | `docs/js/dados-extras.js` |
+| Textos em inglês e espanhol | `docs/js/idiomas/en.js` e `docs/js/idiomas/es.js` |
 | Cores e letras | `docs/estilo.css` |
 | Aviso ou presente pra todos | `docs/dados/novidades.json` |
 
+**Traduções:** nos arquivos de idioma, as listas seguem a mesma ordem do português, linha por linha. Se você colocar uma aula ou notícia nova em português, coloque a tradução na mesma posição. Na parte `telas`, cada linha é `português = tradução`: sem a linha, o texto aparece em português.
+
 Empresas novas: coloque na lista `novas`, no fim do arquivo. Colocar no meio muda os preços de quem já está jogando.
 
-## 5. Ligar o ranking com pessoas de verdade
+## 5. Ligar o ranking com pessoas de verdade e o login do Google
 
 O GitHub guarda arquivos, mas não consegue receber a pontuação dos jogadores. Pra isso o jogo usa o **Firebase**, do Google, que tem plano grátis.
 
@@ -67,8 +70,16 @@ O GitHub guarda arquivos, mas não consegue receber a pontuação dos jogadores.
         "xp": { ".validate": "newData.isNumber() && newData.val() >= 0" },
         "pat": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000" },
         "rent": { ".validate": "newData.isNumber() && newData.val() >= -100" },
+        "disc": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
         "em": { ".validate": "newData.val() === now" },
         "$outro": { ".validate": false }
+      }
+    },
+    "salvos": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['xp','dados']) && newData.child('dados').isString() && newData.child('dados').val().length < 3000000"
       }
     }
   }
@@ -76,6 +87,14 @@ O GitHub guarda arquivos, mas não consegue receber a pontuação dos jogadores.
 ```
 
 5. Copie o endereço do banco (aba **Dados**, termina em `firebaseio.com` ou `firebasedatabase.app`) e a **Chave de API da Web** (engrenagem > Configurações do projeto). Cole os dois em `docs/js/config.js`.
+
+**Login do Google (opcional, só na versão do navegador):**
+
+6. **Authentication** > **Sign-in method** > ative **Google** e escolha um e-mail de suporte.
+7. **Authentication** > **Settings** > **Domínios autorizados** > adicione `donizetecelista.github.io`.
+8. Em `docs/js/config.js`, preencha `FIREBASE_DOMINIO` com `ID-DO-PROJETO.firebaseapp.com`. O botão "Entrar com Google" aparece sozinho.
+
+Com a conta, o jogo salvo vai pra nuvem no fim de cada pregão. No APK o botão não aparece: ali o login do Google exige outra configuração.
 
 Essa chave pode ficar pública: quem protege os dados são as regras. Mas a pontuação é calculada no aparelho, então alguém que entenda de programação consegue enviar um número falso. Pra um ranking entre alunos e amigos, serve bem.
 
@@ -86,4 +105,4 @@ Essa chave pode ficar pública: quem protege os dados são as regras. Mas a pont
 
 ---
 Empresas, códigos e notícias são inventados. O jogo é educativo e não é recomendação de investimento.
-Letras: Gabarito e Nunito (licença SIL Open Font).
+Letras: Special Gothic e Special Gothic Expanded One (licença SIL Open Font).

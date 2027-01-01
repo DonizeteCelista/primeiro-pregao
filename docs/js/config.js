@@ -4,7 +4,7 @@
    ===================================================================== */
 const CONFIG = {
   NOME: 'Primeiro Pregão',          // nome do jogo (aparece no menu e nos certificados)
-  VERSAO: '1.1.0',
+  VERSAO: '1.2.0',
 
   /* ---------- DINHEIRO DO JOGO ---------- */
   BOAS_VINDAS: 50,                 // presente ao criar o perfil
@@ -30,6 +30,8 @@ const CONFIG = {
      O passo a passo está no arquivo LEIA-ME.md. */
   FIREBASE_URL: '',                // ex: 'https://meu-jogo-default-rtdb.firebaseio.com'
   FIREBASE_CHAVE: '',              // "Chave de API da Web" do projeto
+
+  FIREBASE_DOMINIO: '',            // ex: 'meu-jogo.firebaseapp.com' — liga o botão "Entrar com Google"
 
   /* ---------- NOVIDADES PELO GITHUB ----------
      Endereço do arquivo dados/novidades.json no seu GitHub. Mudou lá,

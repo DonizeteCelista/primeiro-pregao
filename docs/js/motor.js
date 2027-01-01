@@ -19,12 +19,12 @@ const cent=x=>Math.round(x*100)/100;
 const FORCA=new Float32Array(NP+1).map((_,p)=>.75+1.1*(1-p/NP)**6+.6*(p/NP)**8);
 
 const Motor={
-  sem:1, ult:-1, ab:[], fe:[], idio:[], mercI:[], mercG:[], setI:[], nots:[], divs:[],
+  sem:1, leveDesde:0, ult:-1, ab:[], fe:[], idio:[], mercI:[], mercG:[], setI:[], nots:[], divs:[],
   camM:new Map(), cam:new Map(), oh:new Map(),
 
   /* ---------- 2. COMEÇO: monta os anos de história ---------- */
-  iniciar(sem,dia){
-    this.sem=sem;this.ult=-1;this.cam.clear();this.camM.clear();this.oh.clear();
+  iniciar(sem,dia,leveDesde=0){
+    this.leveDesde=leveDesde;this.sem=sem;this.ult=-1;this.cam.clear();this.camM.clear();this.oh.clear();
     const n=ATIVOS.length;this.ab=ATIVOS.map(()=>[]);this.fe=ATIVOS.map(()=>[]);this.idio=ATIVOS.map(()=>[]);
     this.mercI=[];this.mercG=[];this.setI=[];this.nots=[];this.divs=[];
     this.logM=0;this.reg={ate:-1,mu:0};this.tr=ATIVOS.map(()=>({ate:-1,mu:0}));this.setK=Object.keys(SETORES);
@@ -49,6 +49,10 @@ const Motor={
     for(let k=0;k<q;k++){let a=1+Math.floor(rm()*(ATIVOS.length-1));const A=ATIVOS[a];if(A.setor=='etf'||A.setor=='fii')continue;if(nt.some(n=>n.alvo===a))continue;
       const boato=rm()<.22,b=rm()<(boato?.5:.38+A.saude*.04);const t=boato?(b?'boatoBom':'boatoRuim'):(b?'boa':'ruim');
       add(12+Math.floor(rm()*440),t,a,(b?1:-1)*VOL[A.risco]*(.6+rm()*1.5),boato?-.4-rm()*.65:rm()*.95-.2,pick(NOTICIAS[t]).replace('{e}',A.nome));}
+    /* 2b-2. notícias do dia a dia: movem pouco ou nada. Têm sorteio próprio, pra não mexer na história de quem já joga */
+    const rl=rng(S,555,i),ql=3+Math.floor(rl()*5);
+    for(let k=0;k<ql;k++){const a=1+Math.floor(rl()*(ATIVOS.length-1)),A=ATIVOS[a],m=8+Math.floor(rl()*460),g=rl()<.22,im=(rl()-.5)*.5,l=NOTICIAS[g?'leveGeral':A.setor=='fii'?'leveFundo':'leve'],tx=l[Math.floor(rl()*l.length)];
+      if(!g&&(A.setor=='etf'||nt.some(n=>n.alvo===a)))continue;nt.push({min:m,tipo:g?'leveGeral':'leve',alvo:g?'m':a,imp:i<this.leveDesde?0:g?im*.003:im*VOL[A.risco],seg:0,txt:tx.replace('{e}',A.nome),i,id:i*100+nt.length});}
     nt.sort((x,y)=>x.min-y.min);this.nots[i]=nt;
     this.mercG[i]=mg;this.mercI[i]=mi;
     const nm=nt.filter(n=>n.alvo==='m').reduce((s,n)=>s+n.imp*(1+n.seg),0);this.logM+=mg+mi+nm;

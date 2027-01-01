@@ -11,11 +11,11 @@ for(const d of fs.readdirSync(res)){
 const mx=res+'/mipmap-xxxhdpi/';fs.mkdirSync(mx,{recursive:true});
 fs.copyFileSync(R+'icone-frente.png',mx+'ic_launcher_foreground.png');
 fs.copyFileSync(R+'icone-192.png',mx+'ic_launcher.png');fs.copyFileSync(R+'icone-192.png',mx+'ic_launcher_round.png');
-fs.writeFileSync(res+'/values/ic_launcher_background.xml','<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#16243F</color></resources>\n');
+fs.writeFileSync(res+'/values/ic_launcher_background.xml','<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#B9E3CF</color></resources>\n');
 const adapt='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n';
 fs.mkdirSync(res+'/mipmap-anydpi-v26',{recursive:true});for(const n of['ic_launcher','ic_launcher_round'])fs.writeFileSync(`${res}/mipmap-anydpi-v26/${n}.xml`,adapt);
 /* 2. tela de abertura: só a cor do jogo */
-fs.mkdirSync(res+'/drawable',{recursive:true});fs.writeFileSync(res+'/drawable/splash.xml','<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#16243F"/></shape>\n');
+fs.mkdirSync(res+'/drawable',{recursive:true});fs.writeFileSync(res+'/drawable/splash.xml','<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#B9E3CF"/></shape>\n');
 /* 3. tela sempre em pé */
 const man='android/app/src/main/AndroidManifest.xml';let m=fs.readFileSync(man,'utf8');if(!m.includes('screenOrientation'))m=m.replace('<activity','<activity android:screenOrientation="portrait"');if(!m.includes('permission.VIBRATE'))m=m.replace('</manifest>','    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>');fs.writeFileSync(man,m);
 /* 4. número da versão: cresce a cada APK, assim um instala por cima do outro */

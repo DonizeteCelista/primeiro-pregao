@@ -30,12 +30,30 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../quati-na-bolsa.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../primeiro-pregao.apk
       - uses: actions/upload-artifact@v6
         with:
-          name: quati-na-bolsa
-          path: quati-na-bolsa.apk
+          name: primeiro-pregao
+          path: primeiro-pregao.apk
       - name: Publicar em Releases
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v1.0.${{ github.run_number }}" quati-na-bolsa.apk --title "Quati na Bolsa ${{ github.run_number }}" --notes "APK de teste gerado automaticamente."
+        run: gh release create "v1.0.${{ github.run_number }}" primeiro-pregao.apk --title "Primeiro Pregão ${{ github.run_number }}" --notes "APK de teste gerado automaticamente."
+      # Arquivo da Play Store (AAB): só roda depois que a chave da loja for guardada em Secrets
+      - name: Montar o AAB da Play Store
+        env:
+          CHAVE_LOJA: ${{ secrets.CHAVE_LOJA }}
+          SENHA_LOJA: ${{ secrets.SENHA_LOJA }}
+        run: |
+          if [ -z "$CHAVE_LOJA" ]; then echo "Sem chave da loja: AAB não foi montado."; exit 0; fi
+          echo "$CHAVE_LOJA" | base64 -d > "$RUNNER_TEMP/loja.keystore"
+          cd android
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab ../primeiro-pregao.aab
+          jarsigner -keystore "$RUNNER_TEMP/loja.keystore" -storepass:env SENHA_LOJA -keypass:env SENHA_LOJA ../primeiro-pregao.aab loja
+          rm "$RUNNER_TEMP/loja.keystore"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: play-store
+          path: primeiro-pregao.aab
+          if-no-files-found: ignore

@@ -4,7 +4,7 @@
    ===================================================================== */
 const CONFIG = {
   NOME: 'Primeiro Pregão',          // nome do jogo (aparece no menu e nos certificados)
-  VERSAO: '1.2.0',
+  VERSAO: '1.3.0',
 
   /* ---------- DINHEIRO DO JOGO ---------- */
   BOAS_VINDAS: 50,                 // presente ao criar o perfil

@@ -15,16 +15,18 @@ function rng(...p){let h=2166136261;for(const x of p){h^=x|0;h=Math.imul(h,16777
 const gauss=r=>{let u=r();if(u<1e-9)u=1e-9;return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*r());};
 const cent=x=>Math.round(x*100)/100;
 
-/* abertura e fechamento são mais agitados que o meio do dia */
-const FORCA=new Float32Array(NP+1).map((_,p)=>.75+1.1*(1-p/NP)**6+.6*(p/NP)**8);
+/* como na bolsa de verdade: abertura bem agitada, meio do dia calmo, fechamento agitado de novo.
+   FORCA_V12 é o desenho antigo: vale só pros dias que o jogador já tinha visto. */
+const FORCA=new Float32Array(NP+1).map((_,p)=>.55+1.75*(1-p/NP)**5+1.05*(p/NP)**7);
+const FORCA_V12=new Float32Array(NP+1).map((_,p)=>.75+1.1*(1-p/NP)**6+.6*(p/NP)**8);
 
 const Motor={
-  sem:1, leveDesde:0, ult:-1, ab:[], fe:[], idio:[], mercI:[], mercG:[], setI:[], nots:[], divs:[],
+  sem:1, leveDesde:0, forcaDesde:0, ult:-1, ab:[], fe:[], idio:[], mercI:[], mercG:[], setI:[], nots:[], divs:[],
   camM:new Map(), cam:new Map(), oh:new Map(),
 
   /* ---------- 2. COMEÇO: monta os anos de história ---------- */
-  iniciar(sem,dia,leveDesde=0){
-    this.leveDesde=leveDesde;this.sem=sem;this.ult=-1;this.cam.clear();this.camM.clear();this.oh.clear();
+  iniciar(sem,dia,leveDesde=0,forcaDesde=-9999){
+    this.leveDesde=leveDesde;this.forcaDesde=forcaDesde;this.sem=sem;this.ult=-1;this.cam.clear();this.camM.clear();this.oh.clear();
     const n=ATIVOS.length;this.ab=ATIVOS.map(()=>[]);this.fe=ATIVOS.map(()=>[]);this.idio=ATIVOS.map(()=>[]);
     this.mercI=[];this.mercG=[];this.setI=[];this.nots=[];this.divs=[];
     this.logM=0;this.reg={ate:-1,mu:0};this.tr=ATIVOS.map(()=>({ate:-1,mu:0}));this.setK=Object.keys(SETORES);
@@ -82,15 +84,15 @@ const Motor={
       const p0=n.min*12;if(p<=p0)continue;const k=Math.min(1,(p-p0)/72);s+=w*n.imp*(k*(2-k)+n.seg*(p-p0)/(NP-p0));}return s;},
 
   /* ---------- 3. CAMINHO DO PREÇO DENTRO DO DIA (5.761 pontos) ---------- */
-  _camMerc(i){let c=this.camM.get(i);if(c)return c;c=new Float32Array(NP+1);this._ponte(c,rng(this.sem,991,i),.006,this.mercI[i]);if(this.camM.size>120)this.camM.clear();this.camM.set(i,c);return c;},
+  _camMerc(i){let c=this.camM.get(i);if(c)return c;c=new Float32Array(NP+1);this._ponte(c,rng(this.sem,991,i),.006,this.mercI[i],i);if(this.camM.size>120)this.camM.clear();this.camM.set(i,c);return c;},
   /* passeio aleatório que termina exatamente no fechamento sorteado (sorteio embutido, por velocidade) */
-  _ponte(c,r,vol,alvo){const s=vol/Math.sqrt(NP)*2,F=FORCA;let x=0,mom=0,h=(r()*4294967296)|0;const q=1/4294967296;c[0]=0;
+  _ponte(c,r,vol,alvo,i){const s=vol/Math.sqrt(NP)*2,F=i>=this.forcaDesde?FORCA:FORCA_V12;let x=0,mom=0,h=(r()*4294967296)|0;const q=1/4294967296;c[0]=0;
     for(let p=1;p<=NP;p++){h=(Math.imul(h,1664525)+1013904223)|0;const u1=(h>>>0)*q;h=(Math.imul(h,1664525)+1013904223)|0;const u2=(h>>>0)*q;h=(Math.imul(h,1664525)+1013904223)|0;const u3=(h>>>0)*q;
       const f=s*F[p];mom=mom*.985+(u1+u2-1)*1.22*f;x+=mom*.022+(u2+u3+u3-1.5)*.8*f;c[p]=x;}
     const d=alvo-x;for(let p=1;p<=NP;p++)c[p]+=d*p/NP;},
   caminho(a,i,guardar=true){const k=a*100000+i;let c=this.cam.get(k);if(c)return c;
     const A=ATIVOS[a],m=this._camMerc(i);c=new Float32Array(NP+1);
-    if(!A.indice)this._ponte(c,rng(this.sem,a*17+3,i,42),VOL[A.risco]*.85*(A.setor=='etf'?.3:1),this.idio[a][i]);
+    if(!A.indice)this._ponte(c,rng(this.sem,a*17+3,i,42),VOL[A.risco]*.85*(A.setor=='etf'?.3:1),this.idio[a][i],i);
     const ab=this.ab[a][i],ns=this.nots[i].filter(n=>n.alvo===a||n.alvo==='m'||n.alvo===A.setor);
     const nmin=ns.length?ns[0].min*12:0;
     for(let p=0;p<=NP;p++){let l=c[p]+A.beta*m[p];if(ns.length&&p>=nmin)l+=this._impacto(a,i,p);const y=ab*Math.exp(l);c[p]=A.indice?y:Math.max(.05,Math.round(y*100)/100);}
@@ -105,7 +107,7 @@ const Motor={
   ohlc(a,i){const k=a*100000+i;let o=this.oh.get(k);if(o)return o;
     if(i<HIST-60){const r=rng(this.sem,a,i,8),ab=this.ab[a][i],f=this.fe[a][i],v=VOL[ATIVOS[a].risco]*ab*.75;o=[ab,Math.max(ab,f)+v*r()*r()*1.6,Math.max(.05,Math.min(ab,f)-v*r()*r()*1.6),f];this.oh.set(k,o);return o;} // passado distante: conta rápida
     const c=this.caminho(a,i,false);let h=-1e9,l=1e9;for(let p=0;p<=NP;p++){const y=c[p];if(y>h)h=y;if(y<l)l=y;}o=[c[0],h,l,c[NP]];this.oh.set(k,o);return o;},
-  volume(a,chave,o,c,h,l,u,tam){const r=rng(this.sem,a,chave,9)();const A=ATIVOS[a];return(.35+r*.7+Math.min(4,(h-l)/o/VOL[A.risco]*Math.sqrt(8/tam)*1.2))*(1+.8*Math.abs(u-.5)*2)*tam;},
+  volume(a,chave,o,c,h,l,u,tam){const r=rng(this.sem,a,chave,9)();const A=ATIVOS[a];return(.35+r*.7+Math.min(4,(h-l)/o/VOL[A.risco]*Math.sqrt(8/tam)*1.2))*(1+1.2*Math.abs(u-.5)*2)*tam;},
   proxBalanco(a,dia){const A=ATIVOS[a];if(A.setor=='etf'||A.setor=='fii')return null;const i=dia+HIST;return(63-((i+a*11)%63))%63;},
   proxDiv(a,dia){const A=ATIVOS[a];if(!(A.div>0))return null;const f=A.setor=='fii'?21:A.div>=5?63:126,i=dia+HIST;const d=(f-((i+a*5)%f))%f;return d==0?f:d;},
   noticiasAte(dia,s,qtd=40){const r=[];for(let i=dia+HIST;i>=0&&r.length<qtd;i--){const l=this.nots[i];for(let k=l.length-1;k>=0;k--){if(i==dia+HIST&&l[k].min*60>s)continue;r.push(l[k]);}}return r;}

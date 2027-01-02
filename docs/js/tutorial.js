@@ -9,7 +9,7 @@ const Tut={on:false,t:null,passo:'',mexeu:{},
     if(E.fechado||E.t.s>=27000){if(!E.fechado){E.t.s=SEG_DIA;E.fechado=true;}proximoDia();}
     const A=(l.length?l:ok).sort((a,b)=>preco(b.id)-preco(a.id))[0];
     if(!A||preco(A.id)>livre()*.95){ir('mercado');return toast('Falta dinheiro livre pra fazer o tutorial agora.');}
-    festas.length=0;S.modo='dt';S.vel=E.aj.velDt;S.pausado=false;S.pilha=[['inicio',null],['mercado',null]];this.mexeu={};this.passo='';this.pedir=E.aj.pedirProtecao;E.aj.pedirProtecao=true;E.aj.tempoDia='5m';
+    festas.length=0;S.modo='dt';S.vel=1;S.pausado=false;S.pilha=[['inicio',null],['mercado',null]];this.mexeu={};this.passo='';this.pedir=E.aj.pedirProtecao;E.aj.pedirProtecao=true;E.aj.tempoDia='5m';
     $('#toasts').innerHTML='';ir('empresa',A.id,false);this.on=true;this.t=setInterval(()=>this.ver(),120);this.ver();},
   parar(fim){if(!this.on)return;this.on=false;clearInterval(this.t);E.aj.pedirProtecao=this.pedir;const g=$('#tut');g.className='';g.innerHTML='';E.tut=1;salvar();
     if(fim){Som.tocar('nivel');const novo=!E.est.tut;soma('tut');folha(`<h1>Sua primeira operação está no ar</h1><p>Agora é acompanhar. Se o preço encostar no alvo ou no stop, ela se encerra sozinha. Pra sair antes, toque em <b>Vender</b>.</p><p>Repare que você usou só uma parte do dinheiro. Operações pequenas e com stop rendem mais XP.</p><button class="bt" data-a="fecharFolha">Acompanhar</button>`,{ao:()=>{if(novo)ganharXP(30);}});}},

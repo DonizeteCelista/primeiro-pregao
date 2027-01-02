@@ -7,7 +7,7 @@ ouvintes.push((t,d)=>{
   if(t=='erro'||t=='aviso')toast(d.txt);
   if(t=='compra'){Som.tocar('compra');Som.vibrar(25);if(d.via=='agora')toast(`${d.q} de ${nome(d.p.a)} a ${R$(d.pr)}`,{b:d.p.dir>0?'Comprado':'Vendido',i:'certo',ms:1900});}
   if(t=='venda'&&d.h.motivo=='manual'&&d.x>1)toast(`+${d.x} XP`,{i:'estrela',ms:1300});
-  if(t=='disparo'){if(E.aj.pausarEvento||velReal()>=300){parar=true;S.parou=true;if(E.aj.pausarEvento&&!quieto){S.pausado=true;pintaPlay();}}
+  if(t=='disparo'){if(E.aj.pausarEvento||(quieto&&S.modo=='sw')){parar=true;S.parou=true;if(E.aj.pausarEvento&&!quieto){S.pausado=true;pintaPlay();}}
     if(d.tipo=='ordem'){const p=E.pos.find(p=>p.a==d.a);if(p)toast(`${p.dir>0?'Você comprou':'Você vendeu'} ${nome(d.a)} no preço que escolheu.`,{b:'Sua ordem aconteceu',i:'relogio',ms:6000,a:'abrePos',d:{id:p.id}});if(S.tela=='empresa'&&Emp.a==d.a&&p){if(E.aj.pedirProtecao&&!quieto&&!p.stop&&Emp.fase=='livre')proteger(p);else if(Emp.fase=='livre')Emp.painel();}}
     else{if(S.tela=='empresa'&&Emp.a==d.a){Emp.fase='livre';Emp.painel();}const h=d.h;if($('#folha').classList.contains('on')||quieto)toast(`${nome(d.a)}: ${R$(h.lucro,1)}`,{b:{stop:'Stop acionado',alvo:'Alvo alcançado',fim:'Fim do Day trade',margem:'Encerrada por segurança'}[d.tipo],i:d.tipo=='alvo'?'alvo':'escudo',ms:6000,a:'anotar',d:{id:h.id}});else contarVenda(h);}
     if(JOGO.includes(S.tela)&&!quieto&&S.tela!='empresa')atualizar(true);}
@@ -33,7 +33,7 @@ AC.verCastigo=()=>E.castigo&&folha(cartaoCastigo());
 
 /* ---------- 2. CLIQUES ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(Tut.on&&b&&!Tut.deixa(b))return;if(!b||b.disabled){if(e.target.id=='folha'&&!S.travado)fecharFolha();return;}const f=AC[b.dataset.a];if(f){if(b.matches('.chip,.item,.bt,.op,.grade button'))Som.tocar('toque');f(b.dataset,b);}});
-document.addEventListener('keydown',e=>{if(e.key=='Escape')voltar();if(e.key==' '&&JOGO.includes(S.tela)&&!/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();AC.play();}});
+document.addEventListener('keydown',e=>{if((e.key=='Delete'||e.key=='Backspace')&&S.tela=='empresa'&&Emp.g?.modoDes&&Emp.g.sel&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();AC.apagaDes();}if(e.key=='Escape')voltar();if(e.key==' '&&JOGO.includes(S.tela)&&!/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();AC.play();}});
 
 /* ---------- 3. O TEMPO ---------- */
 let antes=0,ultTexto=0,ultSalvo=0;

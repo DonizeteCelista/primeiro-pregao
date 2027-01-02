@@ -39,6 +39,8 @@ No GitHub, abra o arquivo, clique no lápis, mude e clique em **Commit changes**
 | Medalhas, missões, notícias, apelidos do ranking, dicionário | `docs/js/dados-extras.js` |
 | Textos em inglês e espanhol | `docs/js/idiomas/en.js` e `docs/js/idiomas/es.js` |
 | Cores e letras | `docs/estilo.css` |
+| Velocidade do tempo (linha `RITMO`) | `docs/js/telas-jogo.js` |
+| Ferramentas de desenho do gráfico | `docs/js/desenho.js` |
 | Aviso ou presente pra todos | `docs/dados/novidades.json` |
 
 **Traduções:** nos arquivos de idioma, as listas seguem a mesma ordem do português, linha por linha. Se você colocar uma aula ou notícia nova em português, coloque a tradução na mesma posição. Na parte `telas`, cada linha é `português = tradução`: sem a linha, o texto aparece em português.

@@ -47,6 +47,12 @@ const ICONES = {
   alvo:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l8-8M17 4v3h3"/>',
   caixa:'<path d="M3.500 8L12 3.500 20.500 8v8.500L12 21l-8.500-4.500zM3.500 8L12 12.500 20.500 8M12 12.500V21"/>',
   lapis:'<path d="M4 20l1-4.500L16 4.500 19.500 8 8.500 19z"/>',
+  trofeu:'<path d="M7 4h10v6a5 5 0 01-10 0zM7 5.500H3.500C3.500 9 5 11 7.500 11M17 5.500h3.500C20.500 9 19 11 16.500 11M12 15v4M8 20h8"/>',
+  lixeira:'<path d="M4.500 7h15M9 7V4h6v3M6.500 7l1 13.500h9l1-13.500M10 11v6M14 11v6"/>',
+  tracoLinha:'<path d="M6 18L18 6"/><circle cx="5" cy="19" r="2" fill="currentColor"/><circle cx="19" cy="5" r="2" fill="currentColor"/>',
+  tracoHor:'<path d="M2 12h20"/><circle cx="12" cy="12" r="2.500" fill="currentColor"/>',
+  tracoRet:'<rect x="3.500" y="6" width="17" height="12"/>',
+  tracoSeta:'<path d="M5 19L18 6M9.500 5.500H18.500V14.500"/>',
   certificado:'<rect x="3" y="4" width="18" height="12" rx="1.500"/><path d="M7 8h10M7 11.500h5"/><circle cx="16" cy="15.500" r="2.600"/><path d="M14.500 17.500V22l1.500-1 1.500 1v-4.500"/>'
 };
 function ic(nome, t=22){ return `<svg class="ic" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${ICONES[nome]||''}</svg>`; }
@@ -117,6 +123,23 @@ function avatar(s,t=56){if(!avOk(s))s='v0010000000';return `<svg width="${t}" he
 function avSorteia(g,r=Math.random){const n=x=>Math.floor(r()*x),c=AV.corte[g]||AV.corte.n,nat=r()<.88?n(6):6+n(5),m=g=='m'||(g!='f'&&r()<.5);
   const cr=n(10);let fu=n(8);if((cr==2&&fu==5)||(cr==5&&fu==1)||(cr==9&&fu==4))fu=0;
   return avCod([n(8),c[n(c.length)],nat,n(8),cr,m&&r()<.45?1+n(4):0,r()<.3?1+n(4):0,r()<.25?(m?[2,3,4,1][n(4)]:[1,6,2,5][n(4)]):0,fu,(r()<.6?0:r()<.7?2:4)+(m?0:1)]);}
+/* ---------- 2b. CORPO INTEIRO (pódio) ----------
+   Usa o mesmo retrato e completa com braços, tronco, pernas e sapatos.
+   lugar: 0 = campeão com a champanhe, 1 = acena, 2 = mãos na cintura */
+function corpo(s,lugar){if(!avOk(s))s='v0010000000';const P=AV.pele[d36(s,0)%8],RC=AV.corRoupa[d36(s,4)%10],r=d36(s,3)%8,I='#231a22',cam='#f4f1ea';
+  const calca=['#2b3350','#4a3a35','#23232a','#3f5068'][(d36(s,4)+d36(s,1))%4],sap=['#f4f1ea','#3a0b22','#c8402f'][d36(s,8)%3];
+  const tronco=r==2||r==7?cam:RC,manga=r==2||r==7?cam:r==6?P:RC,longa=r>1&&r<6,id='cp'+lugar,metal=['#ffc53d','#c3ccd8','#cf8850'][lugar],mb=['#c98a08','#8490a3','#8f5226'][lugar];
+  /* braço = ombro, cotovelo e mão; manga curta para no meio do braço */
+  const br=(o,c,m)=>{const k=`M${o}L${c}L${m}`,ln=(d,cor,w)=>`<path d="${d}" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;return ln(k,I,16.500)+(longa?ln(k,manga,14):ln(k,P,13.500)+ln(`M${o}L${o.split(' ').map((v,i)=>(+v*.35+ +c.split(' ')[i]*.65).toFixed(1)).join(' ')}`,manga,15))+`<circle cx="${m.split(' ')[0]}" cy="${m.split(' ')[1]}" r="7.500" fill="${P}"/>`;};
+  const[esq,dir]=[[['22 86','4 72','2 46'],['78 86','97 74','100 48']],[['22 86','13 112','16 136'],['78 86','98 72','96 42']],[['22 86','4 108','25 126'],['78 86','96 108','75 126']]][lugar];
+  const pernas=`<path d="M29 142h42l2 62H54l-4-44-4 44H27z" fill="${calca}"/><path d="M50 146v16" stroke="#000" opacity=".3" stroke-width="2"/><path d="M26 203h21v11H17c0-6 4-9 9-11zM74 203H53v11h30c0-6-4-9-9-11z" fill="${sap}" stroke="${I}" stroke-width="1.500"/>`;
+  const meio=`<path d="M24 84h52l-2 62H26z" fill="${tronco}"/>${r==7?[106,116,126,136].map(y=>`<path d="M25 ${y}h50" stroke="${RC}" stroke-width="4"/>`).join(''):''}${r==3?`<path d="M43 84h14v62H43z" fill="${cam}"/><path d="M43 96v50M57 96v50" stroke="#000" opacity=".25" stroke-width="1.500"/>`:''}${r==2?`<path d="M46 98h8l3 28-7 8-7-8z" fill="${RC}"/>`:''}${r==4?'<path d="M35 122h30l4 18H31z" fill="#000" opacity=".16"/>':''}<path d="M26 143h48v4H26z" fill="${I}"/>`;
+  const fita=`<path d="M35 77L50 112 65 77" stroke="${I}" stroke-width="7.500" fill="none"/><path d="M35 77L50 112 65 77" stroke="#3f6fe0" stroke-width="5" fill="none"/><circle cx="50" cy="118" r="10.500" fill="${mb}"/><circle cx="50" cy="117" r="9" fill="${metal}"/><text x="50" y="121.500" text-anchor="middle" font-family="Gothic Larga,sans-serif" font-size="11" fill="#3a0b22">${lugar+1}</text>`;
+  /* champanhe: garrafa na mão direita, rolha voando e espuma */
+  const gota=[[-34,-40,5],[-22,-58,4],[-8,-66,6],[6,-70,4],[18,-58,5],[30,-44,4],[-44,-22,4],[38,-24,5],[0,-48,7],[-16,-34,6],[14,-36,6]];
+  const garrafa=lugar?'':`<g transform="translate(101 42) rotate(14)"><path d="M-7 12h14v-30c0-7-3.500-8-3.500-14v-9h-7v9c0 6-3.500 7-3.500 14z" fill="#1f5c49" stroke="${I}" stroke-width="1.500"/><path d="M-3.500-41h7v11h-7z" fill="#ffd24a"/><path d="M-7-14H7V2H-7z" fill="#f4f1ea"/><g class="espuma"><path d="M-4-41c-9-8-5-16 1-15 0-9 9-9 9-1 7 0 5 10-2 16z" fill="#fff" stroke="${I}" stroke-width="1"/>${gota.map(([x,y,t],i)=>`<circle style="--x:${x}px;--y:${y}px;animation-delay:${-i*.17}s" cx="0" cy="-46" r="${t*.72}" fill="${i%3?'#fff':'#ffe14a'}" stroke="${I}" stroke-width=".8"/>`).join('')}</g><rect class="rolha" x="-4" y="-98" width="8" height="10" rx="1.500" fill="#d9a46c" stroke="${I}" stroke-width="1.200" transform="rotate(24 0 -92)"/></g>`;
+  const mao=lugar?'':`<circle cx="100" cy="48" r="7.500" fill="${P}"/>`;
+  return `<svg class="corpo" viewBox="-28 ${lugar?-6:-72} 156 ${lugar?222:288}" aria-hidden="true"><defs><clipPath id="${id}"><path d="M-30-80h170V80H80v25H20V80H-30z"/></clipPath></defs>${pernas}${lugar==2?br(...esq)+br(...dir):''}${meio}<g clip-path="url(#${id})">${retrato(s)}</g>${lugar==2?'':br(...esq)+br(...dir)}${fita}${garrafa}${mao}</svg>`;}
 /* ícone grande, usado nos avisos */
 function selo(icone,t=84){return `<span style="display:grid;place-items:center;width:${t}px;height:${t}px;background:var(--marca);color:#3a0b22;flex:none">${ic(icone,Math.round(t*.55))}</span>`;}
 

@@ -10,14 +10,14 @@ const hojeReal=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 const R$=(v,sinal)=>{const s=Math.abs(v).toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2});const neg=v<=-.005;return(neg?'−':sinal?'+':'')+'R$\u00a0'+s;};
 const pct=(v,c=2)=>(v<=-.005?'−':'+')+Math.abs(v).toLocaleString(LOC,{minimumFractionDigits:c,maximumFractionDigits:c})+'%';
 
-const AJUSTES_PADRAO=()=>({...CONFIG.TAXAS,corretora:'digital',tema:'dia',visual:2,som:true,vibrar:true,cores:'verde',letra:1,pausarEvento:true,pedirProtecao:true,freio:null,stop:null,alvo:null,velDt:1,velSw:1,tempoDia:'5m',tempoSwing:'D',medias:false,bandas:false,ifr:false,volume:true,estilo:'velas',online:true});
+const AJUSTES_PADRAO=()=>({...CONFIG.TAXAS,corretora:'digital',tema:'dia',visual:2,som:true,vibrar:true,cores:'verde',letra:1,pausarEvento:true,pedirProtecao:true,freio:null,stop:null,alvo:null,corDes:6,dentroDes:6,tempoDia:'5m',tempoSwing:'D',medias:false,bandas:false,ifr:false,volume:true,estilo:'velas',online:true});
 
 /* ---------- 1. CRIAR, SALVAR E CARREGAR ---------- */
 function criarPerfil({nome,tipo,avatar,genero}){
   E={v:1,uid:Math.random().toString(36).slice(2,10)+Date.now().toString(36),perfil:{nome,tipo,avatar,genero:genero||'n',insig:'novato',desde:hojeReal()},sem:Math.floor(Math.random()*2e9),t:{d:0,s:0},fechado:false,
-     caixa:0,reserva:0,disc:50,sem7:{ops:0,falhas:0,cota:1},leve:-9999,cotas:0,depositos:0,cotaPico:1,pos:[],ordens:[],hist:[],curva:[],prox:1,xp:0,est:{},medalhas:{},insignias:{novato:1},aulas:{},certs:{},
+     caixa:0,reserva:0,disc:50,sem7:{ops:0,falhas:0,cota:1},leve:-9999,forca:-9999,desenhos:{},cotas:0,depositos:0,cotaPico:1,pos:[],ordens:[],hist:[],curva:[],prox:1,xp:0,est:{},medalhas:{},insignias:{novato:1},aulas:{},certs:{},
      fisco:{dt:0,ac:0,fi:0,et:0,vend:0,pDt:0,pAc:0,pFi:0,devido:0,mes:0},login:{data:'',seq:0},missoes:{data:'',l:[]},castigo:null,favs:[],riscos:{},alertas:[],lidas:{},avisos:[],aj:AJUSTES_PADRAO(),tour:0,diaIni:0,ult:{}};
-  Motor.iniciar(E.sem,0,E.leve);depositar(CONFIG.BOAS_VINDAS,'Boas-vindas');E.diaIni=pat();curva();salvar();
+  Motor.iniciar(E.sem,0,E.leve,E.forca);depositar(CONFIG.BOAS_VINDAS,'Boas-vindas');E.diaIni=pat();curva();salvar();
 }
 let podeSalvar=true;
 function salvar(){if(!E||!podeSalvar)return;try{localStorage.setItem(CHAVE,JSON.stringify(E));}catch(e){evento('erro',{txt:'Não consegui salvar. O espaço do aparelho pode estar cheio.'});}}
@@ -28,8 +28,10 @@ function atualizarSalvo(x){const t={tartaruga:'cauteloso',capivara:'equilibrado'
   if(!avOk(x.perfil.avatar))x.perfil.avatar=avSorteia(x.perfil.genero||'n',rng(x.sem||1,77));
   if(x.disc==null){x.disc=50;x.reserva=0;x.sem7={ops:0,falhas:0,cota:1};x.leve=x.t.d+HIST+1;}
   if(x.aj&&x.aj.visual!=2){x.aj.visual=2;x.aj.tema='dia';}
+  /* versão 1.3: novo ritmo do dia (a partir do próximo pregão) e desenhos */
+  if(x.forca==null)x.forca=x.t.d+HIST+1;if(!x.desenhos)x.desenhos={};
   for(const k in x.riscos||{})x.riscos[k]=x.riscos[k].filter(r=>r.al);}
-function abrirSalvo(s){try{const x=JSON.parse(s);if(x&&x.perfil)atualizarSalvo(x);if(!x||!x.perfil||!x.t||!Array.isArray(x.pos)||!isFinite(x.caixa)||!PERFIS[x.perfil.tipo])return false;x.aj={...AJUSTES_PADRAO(),...x.aj};E=x;Motor.iniciar(E.sem,E.t.d,E.leve);
+function abrirSalvo(s){try{const x=JSON.parse(s);if(x&&x.perfil)atualizarSalvo(x);if(!x||!x.perfil||!x.t||!Array.isArray(x.pos)||!isFinite(x.caixa)||!PERFIS[x.perfil.tipo])return false;x.aj={...AJUSTES_PADRAO(),...x.aj};E=x;Motor.iniciar(E.sem,E.t.d,E.leve,E.forca);
   if(E.fechado||E.t.s>=SEG_DIA){E.t.s=SEG_DIA;E.fechado=true;proximoDia();}          // o jogo sempre começa com o pregão aberto
   return true;}catch(e){return false;}}
 

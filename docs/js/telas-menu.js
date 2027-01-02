@@ -32,9 +32,8 @@ const festas=[];function festa(html){festas.push(html);if(!$('#folha').classList
 function proximaFesta(){if(festas.length&&!Tut.on&&!$('#folha').classList.contains('on')&&!(S.tela=='empresa'&&Emp.fase!='livre'))folha(festas.shift());}
 
 /* ---------- MENU INICIAL ---------- */
-/* A linha de cima da serra é o desenho do dinheiro do jogador. */
-function cena(){let c=E?E.curva.slice(-26).map(x=>x[1]):[];if(c.length>=4)c.push(pat());else c=[3,3.5,3.2,4.3,3.9,5.1,4.7,6.4,5.9,7.6,8.7];const s=serra(c);
-  return `<div class="cena">${E?'<button class="ajuda" data-a="ajuda">Como jogar</button>':''}<div class="nome" translate="no">${CONFIG.NOME.replace(' ','<br>')}</div><svg class="serra" viewBox="0 0 480 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s.svg}${E?`<path d="M${s.x} ${s.y}v-14" stroke="var(--ink)" stroke-width="4"/><g transform="translate(${s.x-24} ${s.y-60})"><rect x="-3" y="-3" width="54" height="54" fill="var(--ink)"/>${avatar(E.perfil.avatar,48)}</g>`:''}</svg></div>`;}
+/* A capa é um gráfico de velas. O avatar do jogador fica em pé na vela mais alta. */
+function cena(){return `<div class="cena">${E?'<button class="ajuda" data-a="ajuda">Como jogar</button>':''}<div class="nome" translate="no">${CONFIG.NOME.replace(' ','<br>')}</div>${capa(E?.perfil.avatar)}</div>`;}
 AC.idioma=d=>{if(d.l==IDIOMA)return;salvar();try{localStorage.setItem('pregao-idioma',d.l);}catch(e){}location.reload();};
 function meuLugar(k='pat'){const v=k=='pat'?pat():E.disc;return robos().filter(r=>r[k]>v).length+1;}
 T.inicio=()=>{

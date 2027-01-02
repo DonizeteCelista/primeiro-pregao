@@ -24,6 +24,7 @@ ouvintes.push((t,d)=>{
   if(t=='perfil'){const p=PERFIS[E.perfil.tipo];festa(`<h1>Seu estilo é ${p.nome}</h1><p class="licao">${p.desc}</p><p>Em ${d.n} operações, você usou em média ${d.fr}% do dinheiro em cada uma${d.semStop?` e deixou ${d.semStop} sem stop`:' e sempre com stop'}.</p><button class="bt" data-a="fecharFolha">Entendi</button><button class="bt calmo" data-a="mudaEstilo">Escolher outro</button>`);}
   if(t=='castigo'){S.pausado=true;S.parou=true;parar=true;festas.unshift(cartaoCastigo());setTimeout(()=>{if(S.tela=='empresa')Emp.painel();if(!$('#folha').classList.contains('on'))proximaFesta();},50);}
   if(t=='fimDia'){S.fim=d;if(!quieto){if(S.modo=='sw')proximoDia();else resumoDia();}Online.enviar().catch(()=>{});Online.mandarSalvo().catch(()=>{});}
+  if(t=='ir'||t=='novoDia'){if(t=='novoDia')irFila=false;if(E.irPend)chamarIR();}
   if(t=='novoDia'&&S.tela=='mercado'&&!quieto)listar();
 });
 function cartaoCastigo(){const c=E.castigo;if(!c)return'';return`${selo('escola',64)}<h1>${c.tipo=='quebrou'?'O dinheiro acabou':'Hora de uma pausa pra estudar'}</h1><p>${c.tipo=='quebrou'?'Acontece com muita gente que começa. Aqui o prejuízo foi só virtual.':`Suas escolhas perderam ${Math.round(c.q)}% desde o melhor momento. Os bons param aqui, antes que piore.`}</p><p class="mut">Conclua uma aula com as perguntas e você volta a operar${c.tipo=='quebrou'?`, com ${R$(CONFIG.RECOMECO)} de recomeço`:''}. Encerrar operações continua liberado.</p><button class="bt" data-a="aulaDireta" data-id="${aulaSugerida()}">Fazer uma aula agora</button><button class="bt calmo" data-a="fecharFolha">Depois</button>`;}
@@ -50,7 +51,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)salvar();})
 
 /* ---------- 4. LIGAR O JOGO ---------- */
 (async()=>{
-  ligarIdioma();carregar();if(E)sortearMissoes();tema();T.inicio();requestAnimationFrame(quadro);
+  ligarIdioma();carregar();if(E)sortearMissoes();tema();T.inicio();if(E){conferirIR();chamarIR();}requestAnimationFrame(quadro);
   document.fonts?.ready.then(()=>S.tela=='inicio'&&T.inicio());
   const P=window.Capacitor?.Plugins;if(P?.App)P.App.addListener('backButton',()=>{if(!voltar())P.App.exitApp();});   // botão voltar do Android
   if(E)Online.enviar().catch(()=>{});

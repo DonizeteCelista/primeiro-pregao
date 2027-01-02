@@ -16,7 +16,7 @@ Jogo que ensina a operar na bolsa com 117 ativos fictícios e dinheiro virtual.
 ## 2. Baixar o APK
 
 1. No repositório, clique na aba **Actions**. Vai ter um "Gerar APK" rodando. Espere ficar com o sinal verde.
-2. Volte pra aba **Code** e, na direita, clique em **Releases**. O arquivo `quati-na-bolsa.apk` está lá.
+2. Volte pra aba **Code** e, na direita, clique em **Releases**. O arquivo `primeiro-pregao.apk` está lá.
 3. Abra esse link no celular, baixe e instale. O Android pede pra permitir "instalar apps desconhecidos": é normal pra app fora da loja.
 
 Se não aparecer nada em Actions, a pasta `.github` não subiu. Confira se ela existe na aba Code.
@@ -40,6 +40,7 @@ No GitHub, abra o arquivo, clique no lápis, mude e clique em **Commit changes**
 | Textos em inglês e espanhol | `docs/js/idiomas/en.js` e `docs/js/idiomas/es.js` |
 | Cores e letras | `docs/estilo.css` |
 | Velocidade do tempo (linha `RITMO`) | `docs/js/telas-jogo.js` |
+| Declaração de IR (linha `IR_PRIMEIRA` e `IR_ANO`) | `docs/js/declaracao.js` |
 | Ferramentas de desenho do gráfico | `docs/js/desenho.js` |
 | Aviso ou presente pra todos | `docs/dados/novidades.json` |
 
@@ -103,6 +104,7 @@ Essa chave pode ficar pública: quem protege os dados são as regras. Mas a pont
 ## 6. Antes de ir pra Play Store
 
 - O APK gerado aqui é de **teste** e usa a chave `recursos/chave-de-teste.keystore`, que fica pública. A loja exige uma chave só sua e o formato AAB.
+- O robô já sabe montar o AAB. Ele só faz isso depois que a sua chave estiver guardada em **Settings** > **Secrets and variables** > **Actions**, com os nomes `CHAVE_LOJA` (o arquivo da chave em base64) e `SENHA_LOJA`. Nunca coloque essa chave junto com os arquivos do jogo.
 - Com o ranking online ligado, a loja pede uma página de política de privacidade.
 
 ---

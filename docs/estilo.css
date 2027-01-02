@@ -58,7 +58,7 @@ a{color:inherit}
 .barra{height:8px;background:var(--sup2);overflow:hidden}.barra i{display:block;height:100%;background:var(--amb)}
 
 /* ---------- 5. MENU INICIAL ---------- */
-.cena{position:relative;flex:1 1 46%;min-height:250px;overflow:hidden;background:var(--campo)}.cena svg.serra{position:absolute;left:0;bottom:0;width:100%;height:70%;overflow:visible}
+.cena{position:relative;flex:1 1 46%;min-height:250px;overflow:hidden;background:var(--campo)}.cena .capa{position:absolute;left:0;bottom:0;width:100%;height:min(82%,330px);overflow:visible}
 .cena .nome{position:absolute;left:20px;top:calc(var(--st) + 22px);font:400 clamp(2.3rem,12.5vw,3.3rem)/.92 'Gothic Larga',sans-serif;letter-spacing:-.03em;z-index:1}@media(min-width:480px){.cena .nome{font-size:3.5rem}}
 .cena .ajuda{position:absolute;left:20px;bottom:auto;top:calc(var(--st) + 30px + 2*min(3.04rem,11.5vw));z-index:2;min-height:36px;padding:0 12px;background:var(--bg);border:1.5px solid var(--traco);border-radius:3px;font-weight:700;font-size:.92rem;box-shadow:0 3px 0 var(--traco)}.ajuda:active{transform:translateY(3px);box-shadow:none}
 .menu{flex:none;padding:14px 20px calc(10px + var(--sb));display:flex;flex-direction:column;gap:12px;max-height:66%;overflow-y:auto;scrollbar-width:none}
@@ -118,5 +118,11 @@ a{color:inherit}
 img.cert{width:100%;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-height:690px){.cena{min-height:256px}.menu{max-height:60%}.cena .nome{font-size:2.3rem}.cena .ajuda{top:calc(var(--st) + 100px)}.painel{gap:8px;padding-top:9px}.tecla{min-height:50px;gap:7px;padding:5px}.tecla .qi{width:34px;height:34px}.tecla .g{font-size:.97rem}}
-/* no computador a serra desce um pouco, pra foto não encostar no topo */
-@media(min-width:480px){.cena svg.serra{bottom:-44px}}
+/* porcentagem do stop e do alvo */
+.porc{display:flex;align-items:center;gap:2px;font-weight:700;flex:none}.porc input{width:54px;padding:5px 4px;text-align:right;font-size:.98rem}.porc.off{display:none}.painel .prot .chave{width:42px}.painel .prot .chave.on::after{left:17px}.prot.saida{display:grid;grid-template-columns:1fr auto;gap:5px 6px;padding:8px 10px}.saida b{font-size:1.06rem;white-space:nowrap}.saida .porc{min-height:34px}
+/* declaração de imposto: papel branco nos dois temas */
+.papel{background:#fff;color:#2c2027;padding:16px 15px 14px;border:1.5px solid #3a0b22;font-size:.95rem;position:relative}.papel .cab{display:grid;gap:2px;border-bottom:3px double #3a0b22;padding-bottom:9px;margin-bottom:6px}.papel .cab b{font:400 1.06rem/1.15 'Gothic Larga',sans-serif}.papel .cab span{font-size:.84rem;color:#6b5560}
+.papel h3{margin:12px 0 2px;font-size:.9rem}.papel .l{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px dotted #b9a9b1}.papel .l b{text-align:right;flex:none;max-width:60%}.papel .up{color:#00775a}.papel .dn{color:#cf2339}
+.assinado{position:relative;margin-top:14px;padding-right:118px}.assinado svg{display:block;width:100%;border-bottom:1.5px solid #3a0b22}.assinado>span{font-size:.82rem;color:#6b5560}
+.carimbo{position:absolute;right:0;bottom:10px;transform:rotate(-9deg);border:3px solid #00775a;color:#00775a;padding:6px 9px;font:400 1rem/1.1 'Gothic Larga',sans-serif;text-align:center}.carimbo small{display:block;font:650 .74rem/1.3 Gothic,sans-serif}.carimbo.bate{animation:bate .32s .35s cubic-bezier(.3,1.4,.6,1) both}@keyframes bate{from{transform:rotate(-9deg) scale(2.4);opacity:0}}
+#assina{display:block;width:100%;height:auto;background:#fff;border:1.5px solid var(--traco);touch-action:none;cursor:crosshair}

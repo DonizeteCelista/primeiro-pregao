@@ -4,7 +4,7 @@
    cada texto que aparece na tela pelo da pasta "idiomas".
    Nas traduções, # é um número ou valor e @ é o nome de uma empresa.
    ===================================================================== */
-const IDIOMA=(()=>{let l=null;try{l=localStorage.getItem('pregao-idioma');}catch(e){}if(['pt','en','es'].includes(l))return l;const n=(navigator.language||'pt').slice(0,2);return n=='en'||n=='es'?n:'pt';})();
+const IDIOMA=(()=>{let l=null;try{l=localStorage.getItem('pregao-idioma');}catch(e){}if(['pt','en','es'].includes(l))return l;return'pt';})();
 const LOC={pt:'pt-BR',en:'en-US',es:'es-AR'}[IDIOMA], VG=IDIOMA=='en'?'.':',';
 const IDIOMAS={};                                  // preenchido pelos arquivos em js/idiomas
 let tr=s=>s;

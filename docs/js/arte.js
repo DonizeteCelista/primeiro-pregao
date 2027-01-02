@@ -126,7 +126,7 @@ function avSorteia(g,r=Math.random){const n=x=>Math.floor(r()*x),c=AV.corte[g]||
 /* ---------- 2b. CORPO INTEIRO (pódio) ----------
    Usa o mesmo retrato e completa com braços, tronco, pernas e sapatos.
    lugar: 0 = campeão com a champanhe, 1 = acena, 2 = mãos na cintura */
-function corpo(s,lugar){if(!avOk(s))s='v0010000000';const P=AV.pele[d36(s,0)%8],RC=AV.corRoupa[d36(s,4)%10],r=d36(s,3)%8,I='#231a22',cam='#f4f1ea';
+function corpo(s,lugar,solo){if(!avOk(s))s='v0010000000';const P=AV.pele[d36(s,0)%8],RC=AV.corRoupa[d36(s,4)%10],r=d36(s,3)%8,I='#231a22',cam='#f4f1ea';
   const calca=['#2b3350','#4a3a35','#23232a','#3f5068'][(d36(s,4)+d36(s,1))%4],sap=['#f4f1ea','#3a0b22','#c8402f'][d36(s,8)%3];
   const tronco=r==2||r==7?cam:RC,manga=r==2||r==7?cam:r==6?P:RC,longa=r>1&&r<6,id='cp'+lugar,metal=['#ffc53d','#c3ccd8','#cf8850'][lugar],mb=['#c98a08','#8490a3','#8f5226'][lugar];
   /* braço = ombro, cotovelo e mão; manga curta para no meio do braço */
@@ -139,17 +139,24 @@ function corpo(s,lugar){if(!avOk(s))s='v0010000000';const P=AV.pele[d36(s,0)%8],
   const gota=[[-34,-40,5],[-22,-58,4],[-8,-66,6],[6,-70,4],[18,-58,5],[30,-44,4],[-44,-22,4],[38,-24,5],[0,-48,7],[-16,-34,6],[14,-36,6]];
   const garrafa=lugar?'':`<g transform="translate(101 42) rotate(14)"><path d="M-7 12h14v-30c0-7-3.500-8-3.500-14v-9h-7v9c0 6-3.500 7-3.500 14z" fill="#1f5c49" stroke="${I}" stroke-width="1.500"/><path d="M-3.500-41h7v11h-7z" fill="#ffd24a"/><path d="M-7-14H7V2H-7z" fill="#f4f1ea"/><g class="espuma"><path d="M-4-41c-9-8-5-16 1-15 0-9 9-9 9-1 7 0 5 10-2 16z" fill="#fff" stroke="${I}" stroke-width="1"/>${gota.map(([x,y,t],i)=>`<circle style="--x:${x}px;--y:${y}px;animation-delay:${-i*.17}s" cx="0" cy="-46" r="${t*.72}" fill="${i%3?'#fff':'#ffe14a'}" stroke="${I}" stroke-width=".8"/>`).join('')}</g><rect class="rolha" x="-4" y="-98" width="8" height="10" rx="1.500" fill="#d9a46c" stroke="${I}" stroke-width="1.200" transform="rotate(24 0 -92)"/></g>`;
   const mao=lugar?'':`<circle cx="100" cy="48" r="7.500" fill="${P}"/>`;
-  return `<svg class="corpo" viewBox="-28 ${lugar?-6:-72} 156 ${lugar?222:288}" aria-hidden="true"><defs><clipPath id="${id}"><path d="M-30-80h170V80H80v25H20V80H-30z"/></clipPath></defs>${pernas}${lugar==2?br(...esq)+br(...dir):''}${meio}<g clip-path="url(#${id})">${retrato(s)}</g>${lugar==2?'':br(...esq)+br(...dir)}${fita}${garrafa}${mao}</svg>`;}
+  return `<svg class="${solo?'boneco':'corpo'}" viewBox="-28 ${lugar?-6:-72} 156 ${lugar?222:288}" aria-hidden="true"><defs><clipPath id="${id}"><path d="M-30-80h170V80H80v25H20V80H-30z"/></clipPath></defs>${pernas}${lugar==2?br(...esq)+br(...dir):''}${meio}<g clip-path="url(#${id})">${retrato(s)}</g>${lugar==2?'':br(...esq)+br(...dir)}${solo?'':fita}${garrafa}${mao}</svg>`;}
 /* ícone grande, usado nos avisos */
 function selo(icone,t=84){return `<span style="display:grid;place-items:center;width:${t}px;height:${t}px;background:var(--marca);color:#3a0b22;flex:none">${ic(icone,Math.round(t*.55))}</span>`;}
 
-/* ---------- 3. SERRA ----------
-   A linha de cima é o dinheiro do jogador. As de baixo repetem o
-   desenho, como a gravura de uma cédula. */
-function serra(c){const W=480,H=300,n=96,mn=Math.min(...c),fx=(Math.max(...c)-mn)||1,X=.8,val=u=>{if(u>X)return Math.max(0,val(X)-(u-X)*2.2);const k=u/X*(c.length-1),j=Math.min(c.length-2,Math.floor(k));return(c[j]+(c[j+1]-c[j])*(k-j)-mn)/fx;};
-  let o='';const am=150;for(let k=0;k<30;k++){let p='';const f=Math.exp(-k*.06);for(let i=0;i<=n;i++){const u=i/n,y=54+am+k*9-val(u)*am*f+Math.sin(i*.55+k*1.9)*k*.14+Math.sin(i*.17-k*.6)*k*.2;p+=(i?'L':'M')+(u*(W+8)-4).toFixed(1)+' '+y.toFixed(1);}
-    o+=`<path d="${p}V${H+40}H-4z" fill="var(--campo)" stroke="var(--ink)" stroke-width="${k?1.2:4.5}" stroke-linejoin="round"/>`;}
-  return{svg:o,x:X*(W+8)-4,y:54+am-val(X)*am};}
+/* ---------- 3. CAPA ----------
+   Gráfico de velas do menu. Cada vela é [abriu, fechou, mínima, máxima],
+   medida de baixo pra cima num quadro de 480 por 300. */
+const VELAS_CAPA=[[38,62,28,72],[62,48,38,72],[48,76,42,86],[76,62,52,90],[62,94,56,104],[94,80,68,106],[80,70,56,90],[70,106,64,118],[106,128,98,138],[128,108,96,140],[108,98,84,118],[98,134,90,144],[116,160,104,160]];
+const VOL_CAPA=[16,12,20,13,26,15,11,30,24,20,13,28,40];
+function capa(av){const H=300,x=i=>10+i*34,tr='stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round"';let o='';
+  for(const y of[60,110,160,210])o+=`<path d="M-700 ${H-y}H480" stroke="var(--ink)" stroke-width="1" opacity=".16"/>`;
+  VOL_CAPA.forEach((v,i)=>o+=`<path d="M${x(i)-12} ${H}v-${v}h24v${v}z" fill="var(--ink)" opacity=".2"/>`);
+  VELAS_CAPA.forEach(([a,f,mn,mx],i)=>{const c=f>=a?'var(--up)':'var(--dn)',t=Math.max(a,f),b=Math.min(a,f),w=i==12?17:11;o+=`<path d="M${x(i)} ${H-mx}V${H-mn}" ${tr} stroke-width="3.500"/><rect x="${x(i)-w}" y="${H-t}" width="${w*2}" height="${t-b}" fill="${c}" ${tr} stroke-width="2.500"/>`;});
+  const m=VELAS_CAPA.map((v,i)=>{const l=VELAS_CAPA.slice(Math.max(0,i-3),i+1);return[x(i),H-l.reduce((s,k)=>s+k[1],0)/l.length-4];}).slice(0,12);let d=`M${m[0]}`;for(let i=1;i<m.length;i++){const[a,b]=m[i-1],[p,q]=m[i];d+=`C${a+17} ${b} ${p-17} ${q} ${p} ${q}`;}
+  o+=`<path d="${d}" fill="none" ${tr} stroke-width="8"/><path d="${d}" fill="none" stroke="var(--marca)" stroke-width="4.500" stroke-linecap="round"/>`;
+  const X=x(12),Y=H-160;
+  o+=av?corpo(av,1,true).replace('<svg ',`<svg x="${X-43}" y="${Y-117}" width="86" height="122" `):`<path d="M${X} ${Y}v-74" ${tr} stroke-width="5"/><path d="M${X} ${Y-74}h-46l10 15-10 15h46z" fill="var(--marca)" ${tr} stroke-width="3"/>`;
+  return`<svg class="capa" viewBox="0 0 480 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${o}</svg>`;}
 
 /* ---------- 4. MEDALHAS ---------- */
 const METAIS={bronze:['#c9814a','#8f5226','#f0b98a'],prata:['#b9c4d3','#7c8aa0','#eef3f9'],ouro:['#ffc53d','#c98a08','#fff0b8'],diamante:['#6fd3ef','#2b8fb4','#e2faff']};
